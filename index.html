@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 .gpan{padding-top:10px}.gpan .pickb{margin:0}.gpan .pickb ul{max-height:none}.gpan>p{margin:0 0 8px}.gpan .isec section{border:0;padding:0}.gpan .sep{margin-top:0}.gpan .talr button{padding:6px 10px;min-height:0}.g2{display:grid;gap:14px 28px}.g2 .sep{margin-top:0}.gpan>.sep:first-child{margin-top:0}.gpan .pickb{margin-top:8px}
 @media(min-width:980px){.g2{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}body[data-scene=map] main{padding-bottom:6px}body[data-scene=map] .hubbox{padding-bottom:12px}.gen.gen{grid-template-columns:300px minmax(0,1fr)}body[data-scene=map] header{padding-block:6px}body[data-scene=map] header h1{font-size:26px}.gpan{max-height:max(300px,calc(100vh - var(--gt,360px)));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a4a40 #2a0a0a}#hubmain .acl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}#hubmain .acl li:nth-child(2){border-top:0}}
 @media(max-width:700px){.strip.strip{display:flex;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.strip.strip button{flex:0 0 74px;grid-template-columns:1fr;justify-items:center;text-align:center;gap:2px}.gen .slots{grid-template-columns:repeat(6,minmax(0,1fr))}.gen .slots .gi{width:36px;height:36px}.gen .ihead{grid-template-columns:64px minmax(0,1fr)}.gen .ihead svg{width:64px;height:64px}.gen .ihead h2{font-size:22px}.gen .ihead p{display:inline;margin-right:12px}.gen:not([data-t=eq]) .slots,.gen:not([data-t=eq]):not([data-t=tal]) .ga,.gen[data-t=eq] [data-h=allp],.gen[data-t=tal] [data-h=allb]{display:none}body[data-scene=map] header p{flex-basis:120px}body[data-scene=map] header{padding-block:6px}#map .purse{gap:4px 12px;font-size:15px}}</style>
-<link rel="stylesheet" href="web.css?v=01012324">
+<link rel="stylesheet" href="web.css?v=01012357">
 </head>
 <body>
 <style>
@@ -195,6 +195,7 @@ body:not([data-scene=battle]) .inb,body[data-scene=battle] .inm,body:not([data-s
 <details class="gde" data-c="入門"><summary><span class="gc">入門</span><b>大興山：擒賊先擒王</b><small>打倒頭目，手下就潰散</small></summary><div class="gb"><p>黃巾賊分成三夥，頭上有金冠的是頭目，同一夥人腳下的顏色一樣。點一下敵將，會框出他那一夥。</p><p>頭目倒下，他手下剩的人全部潰散投降，全隊得到經驗，過關時每隊再加 25 名兵源。三個頭目都打倒就贏。</p><p>程遠志被逼急了，每 2 回合會再叫兩個人來。道醫活著，每回合都會替他補很多兵，要先打倒道醫。</p><p class="gtags"><button data-gt="主線">主線</button><button data-gt="頭目">頭目</button></p></div></details>
 <details class="gde" data-c="入門"><summary><span class="gc">入門</span><b>廣宗之戰：落雷預告</b><small>黃色記號下一回合會落雷</small></summary><div class="gb"><p>從第 2 回合起，張角每回合標出落雷的位置，下一回合開始時劈下來。站在記號裡的不分敵我，損失兵力上限的四分之一，張角自己不會被劈。</p><p>記號對著我軍的位置畫。走開，等敵軍追進來，挨劈的就是他們。</p><p>普通標 3 處，困難 4 處，修羅 5 處。張角陷入混亂的那一回合召不出雷。</p><p class="gtags"><button data-gt="主線">主線</button><button data-gt="張角">張角</button><button data-gt="難度">難度</button></p></div></details>
 <details class="gde" data-c="入門"><summary><span class="gc">入門</span><b>汜水關：關羽單挑華雄</b><small>碰上就單挑，整關只有一次</small></summary><div class="gb"><p>關羽和華雄前後左右相鄰時出手，或關羽停在他旁邊，兩個人就會換到單挑場。兵力、傷兵、MP、增益和物品都照當下的狀態，最多打 10 回合，外面的回合數不動。</p><p>單挑場有兩座村莊，站在上面每回合補兵。華雄兵力少了也會去搶，可以先佔住，或用能擊退人的武器把他推開。</p><p>贏了直接過關；輸了關羽退場，其他人繼續打；打滿 10 回合算平手，之後只能用一般打法。</p><p>11 回合內由關羽斬了他，多得鸚哥綠戰袍和 600 金。不想單挑，就讓關羽離他遠一點。</p><p class="gtags"><button data-gt="主線">主線</button><button data-gt="關羽">關羽</button></p></div></details>
+<details class="gde" data-c="入門"><summary><span class="gc">入門</span><b>代打</b><small>殘局或剿匪懶得打，交給電腦</small></summary><div class="gb"><p>按戰鬥畫面上方的「代打」，電腦會接手還沒行動的部隊，之後每回合自動打。點一下戰場或按「停止代打」，就換你指揮。有人快撐不住、或劇情有變化時，也會先停下來問你。</p><p>電腦只會正面打，看不懂落雷、糧草這些機關，也不會用藥和物品。適合剿匪和收拾殘局。</p><p>獎勵和經驗照拿，但是用過代打的那一場，不會登上天下榜，也不算個人最佳紀錄。</p></div></details>
 <details class="gde" data-c="入門"><summary><span class="gc">入門</span><b>鍵盤操作</b><small>滑鼠和鍵盤可以混著用</small></summary><div class="gb"><p>1 移動、2 攻擊、3 戰術、4 物品、5 資訊。Q 下一隊、W 待命、E 取消、空白鍵確認、T 結束回合。</p><p>打開攻擊、戰術或物品清單後，每一項左上角有字母，按那個字母就能選。也可以按 Tab 輪流瞄準打得到的目標。</p><p>滑鼠移到哪一格，彩色框就跟到哪一格：金色是空地，藍色是我軍，紅色是敵軍。按方向鍵會從框的位置接著走，按 Enter 等於點一下。對話時按空白鍵繼續，有選項時按數字。</p><p class="gtags"><button data-gt="鍵盤">鍵盤</button></p></div></details>
 <details class="gde" data-st="zz" data-c="入門"><summary><span class="gc">入門</span><b>黃天不死：復活的士兵</b><small>死掉的士兵變成張角的兵</small></summary><div class="gb"><p>第一章主線，廣宗之戰的下一關，在下曲陽。場上陣亡的士兵，不分敵我，都會加進張角的兵力。只算陣亡，受傷的不算；張角自己損失的兵也不算。</p><p>四座法壇都在時，全部復活。每打掉一座，復活的人少四分之一。</p><p>法術造成的傷亡只有一成是陣亡，弓箭兩成，騎兵三成，步兵四成。</p><p class="gtags"><button data-gt="主線">主線</button><button data-gt="張角">張角</button><button data-gt="陣亡">陣亡</button></p></div></details>
 <details class="gde" data-st="x2" data-c="入門"><summary><span class="gc">入門</span><b>淮陰之戰：霧中失散</b><small>各自突圍，或到中央會合</small></summary><div class="gb"><p>第二章主線。開場全軍被衝散：騎兵和步兵各面對 3 隊，其他兵種各面對 2 隊。位置每次隨機，劉備會落在離中央較近的地方。最多帶 7 人。</p><p>獨力突圍：自己那一路的敵軍全由一個人擊退，他的傷兵歸隊一半，回復 20 MP，攻擊加 25%。過關時每個人多 200 金。</p><p>會合：5 個人走到中央軍營 2 格內，全軍各有 200 名傷兵歸隊，回復 20 MP，防禦加 30%、攻擊加 15%。過關多 500 金。</p><p>前 3 回合有霧，5 格以外的敵軍看不見；敵軍也看不遠，只追自己盯上的人。紀靈的本隊第 7 回合出動，打倒紀靈就贏。</p><p class="gtags"><button data-gt="主線">主線</button><button data-gt="會合">會合</button></p></div></details>
@@ -219,7 +220,7 @@ body:not([data-scene=battle]) .inb,body[data-scene=battle] .inm,body:not([data-s
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>MP</b><small>開場是 0，每回合照精神力回復</small></summary><div class="gb"><p>每一場開打時，敵我雙方的 MP 都是 0，第 2 回合起才開始回復。想早點用法術或戰術，就帶酸梅湯（回 20）、提神茶（回 40）或參湯。</p><p>衝鋒消耗 MP 22，火箭消耗 MP 20。每個武將都有 MP，每回合照精神力回復：80 回 10，超過 80 的部分每 3 點多回 1。不夠時靠裝備、道觀和回 MP 的物品補。敵軍的騎兵和弓兵也會。</p><p class="gtags"><button data-gt="MP">MP</button><button data-gt="精神力">精神力</button><button data-gt="補給">補給</button></p></div></details>
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>步兵：叫陣</b><small>讓敵軍只能打他</small></summary><div class="gb"><p>2 格內（10 級起 3 格）的敵軍被激怒後，下一次行動只能攻擊他；打不到就往他那裡走。</p><p>可以先移動再叫陣；叫陣後就站定，這回合不能再行動。到下一回合前，他受到的物理傷害減 25%，法術不減。消耗 MP 18。</p><p>對方智力和精神力越高，越不會上當。</p><p class="gtags"><button data-gt="步兵">步兵</button><button data-gt="MP">MP</button></p></div></details>
 <details class="gde" data-c="兵種"><summary><span class="gc">兵種</span><b>步兵：卡位</b><small>擋住繞到後排的敵軍</small></summary><div class="gb"><p>敵軍走到步兵前後左右的格子，就得停下來，這回合不能再往前走。10 級能轉的槍兵，範圍是周圍八格。不用按，會自己發動，也沒有次數限制。</p><p>停在步兵旁邊的敵軍，下一回合還是可以走開。走到另一格也被卡住的地方，又會停下來。</p><p>電腦很愛繞過前排，去打補師、策士和弓兵。兩個步兵中間空兩格以內，敵軍走進去就得停，這回合穿不過去。靠著城牆、山壁和河邊站，要守的路更少。</p><p>步兵混亂時不能卡位。隔著城牆，或是高低差太大、近身打不到的地方，也卡不住。呂布狂暴時不受影響。</p><p>停下來的敵軍還是可以攻擊，所以後排要離紅格遠一點，別讓他們一伸手就打得到。</p><p class="gtags"><button data-gt="步兵">步兵</button><button data-gt="移動">移動</button></p></div></details>
-<details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>步兵：護衛</b><small>替身旁的友軍擋刀</small></summary><div class="gb"><p>步兵前後左右的友軍（步兵除外）被普通攻擊時，步兵會挺身替他承受，傷害減 25%。不用按，會自己發動。</p><p>每回合 1 次，重步兵 2 次，有些盾牌可以再多 1 次。混亂或兵力剩不到兩成時不能護衛。</p><p>戰術、法術、衝鋒、火箭和波及的傷害都擋不住。敵軍的步兵也會護衛，打不動後排時就用這些辦法。</p><p>選擇攻擊目標時，綠色格子是敵方步兵的護衛範圍。頭上有盾牌的敵人，這一刀會被步兵擋下來。走位時，藍色虛線是自己步兵的護衛範圍，頭上有藍盾牌的人有步兵保護。</p><p class="gtags"><button data-gt="步兵">步兵</button><button data-gt="護衛">護衛</button><button data-gt="盾牌">盾牌</button></p></div></details>
+<details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>步兵：護衛</b><small>替身旁的友軍擋刀</small></summary><div class="gb"><p>步兵前後左右的友軍（步兵除外）被普通攻擊時，步兵會挺身替他承受，傷害減 25%。不用按，會自己發動。</p><p>每回合 1 次，重步兵 2 次，有些盾牌可以再多 1 次。混亂或兵力剩不到兩成時不能護衛。替人擋刀以後，由擋刀的步兵反擊；他被打倒，就沒有人反擊。</p><p>戰術、法術、衝鋒、火箭和波及的傷害都擋不住。敵軍的步兵也會護衛，打不動後排時就用這些辦法。</p><p>選擇攻擊目標時，綠色格子是敵方步兵的護衛範圍。頭上有盾牌的敵人，這一刀會被步兵擋下來。走位時，藍色虛線是自己步兵的護衛範圍，頭上有藍盾牌的人有步兵保護。</p><p class="gtags"><button data-gt="步兵">步兵</button><button data-gt="護衛">護衛</button><button data-gt="盾牌">盾牌</button></p></div></details>
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>騎兵：衝鋒</b><small>跑越遠打越痛</small></summary><div class="gb"><p>移動之前或之後都可以用，選一個方向一直衝 5 格（10 級起 7 格），路上的敵軍全部受到攻擊。威力從 70% 起，撞到之前每多跑一格加 10%。</p><p>衝鋒會停在最後一個空格。被衝過去的敵軍不能反擊；衝不過去、擋在面前的那一個可以反擊。</p><p>友軍、樹林、山、沼澤和火會擋路，長槍兵也擋得住。衝完這回合就結束，小心一個人衝進敵陣裡。</p><p>敵軍的騎兵也會移動之後再衝鋒。點一下敵軍騎兵，橘色虛線就是他下回合衝得到的地方。別讓好幾個人排成一直線；用步兵卡位，或是躲在樹林、山地的後面，都能擋住他。</p><p class="gtags"><button data-gt="騎兵">騎兵</button><button data-gt="MP">MP</button><button data-gt="移動">移動</button></p></div></details>
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>弓兵：火箭</b><small>射擊同時點火</small></summary><div class="gb"><p>射程和普通攻擊一樣，傷害八成，可能讓那一格起火。也可以射沒有人的格子來放火。</p><p>長弓兵的火箭會讓十字範圍起火。弩兵沒有火箭，改用一次射穿直線的「貫射」。</p><p class="gtags"><button data-gt="弓兵">弓兵</button><button data-gt="MP">MP</button><button data-gt="火攻">火攻</button></p></div></details>
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>輕騎：夾擊</b><small>站在敵人旁邊，跟著隊友一起打</small></summary><div class="gb"><p>友軍用普通攻擊（弓兵也算）打敵人時，在那個敵人前後左右的輕騎會跟著打一下，威力九成，敵人不能反擊這一下。每個輕騎每回合最多 2 次，不花 MP，也不影響自己的行動。敵軍的輕騎也會用。</p><p class="gtags"><button data-gt="騎兵">騎兵</button><button data-gt="轉職">轉職</button></p></div></details>
@@ -277,70 +278,70 @@ body:not([data-scene=battle]) .inb,body[data-scene=battle] .inm,body:not([data-s
   <svg id="face" viewBox="0 0 48 48"></svg><div id="say"><h2 id="who"></h2><p id="line"></p><div class="row" id="btns"></div></div>
 </div></div>
 
-<link rel="stylesheet" href="skin.css?v=01012324">
+<link rel="stylesheet" href="skin.css?v=01012357">
 <script>window.NO3=1;window.NO2=1</script>
-<script src="data.js?v=01012324"></script>
-<script src="data2.js?v=01012324"></script>
-<script src="rules.js?v=01012324"></script>
-<script src="items.js?v=01012324"></script>
-<script src="chapter1.js?v=01012324"></script>
-<script src="treasure.js?v=01012324"></script>
-<script src="hunt.js?v=01012324"></script>
-<script src="heroes.js?v=01012324"></script>
-<script src="heroes2.js?v=01012324"></script>
-<script src="heroes3.js?v=01012324"></script>
-<script src="jobs.js?v=01012324"></script>
-<script src="terrain.js?v=01012324"></script>
-<script src="art.js?v=01012324"></script>
-<script src="core.js?v=01012324"></script>
-<script src="promo.js?v=01012324"></script>
-<script src="talents.js?v=01012324"></script>
-<script src="sea.js?v=01012324"></script>
-<script src="fields.js?v=01012324"></script>
-<script src="world.js?v=01012324"></script>
-<script src="worldart.js?v=01012324"></script>
-<script src="chapter2.js?v=01012324"></script>
-<script src="talk.js?v=01012324"></script>
-<script src="ui.js?v=01012324"></script>
-<script src="arena.js?v=01012324"></script>
-<script src="intro.js?v=01012324"></script>
-<script src="config.js?v=01012324"></script>
-<script>window.LB_VER="版本 01012324"</script>
-<script src="webapi.js?v=01012324"></script>
-<script src="cloud.js?v=01012324"></script>
-<script src="special.js?v=01012324"></script>
-<script src="sheep.js?v=01012324"></script>
-<script src="plots.js?v=01012324"></script>
-<script src="kit.js?v=01012324"></script>
-<script src="dot.js?v=01012324"></script>
-<script src="boss.js?v=01012324"></script>
-<script src="azure.js?v=01012324"></script>
-<script src="gods.js?v=01012324"></script>
-<script src="zoom.js?v=01012324"></script>
-<script src="loot.js?v=01012324"></script>
-<script src="hub.js?v=01012324"></script>
-<script src="scatter.js?v=01012324"></script>
-<script src="ambush.js?v=01012324"></script>
-<script src="twist.js?v=01012324"></script>
-<script src="sound.js?v=01012324"></script>
-<script src="jobtree.js?v=01012324"></script><script src="guide.js?v=01012324"></script>
-<script src="twin.js?v=01012324"></script>
-<script src="rework.js?v=01012324"></script>
-<script src="tank.js?v=01012324"></script>
-<script src="relic.js?v=01012324"></script><script src="cars.js?v=01012324"></script>
-<script src="geji.js?v=01012324"></script><script src="brief.js?v=01012324"></script><script src="deploy.js?v=01012324"></script><script src="mptea.js?v=01012324"></script><script src="arts.js?v=01012324"></script><script src="crit.js?v=01012324"></script><script src="gear.js?v=01012324"></script>
-<script src="duo.js?v=01012324"></script>
-<script src="tease.js?v=01012324"></script><script src="vet.js?v=01012324"></script>
-<script src="unseen.js?v=01012324"></script><script src="quest.js?v=01012324"></script><script src="spar.js?v=01012324"></script><script src="record.js?v=01012324"></script><script src="bigmap.js?v=01012324"></script><script src="s1call.js?v=01012324"></script><script src="convoy.js?v=01012324"></script><script src="seek.js?v=01012324"></script><script src="burn.js?v=01012324"></script><script src="fort.js?v=01012324"></script>
-<script src="test.js?v=01012324"></script>
-<script src="cursor.js?v=01012324"></script><script src="danger.js?v=01012324"></script><script src="keys.js?v=01012324"></script>
-<script src="boar.js?v=01012324"></script>
-<script src="resume.js?v=01012324"></script>
-<script src="solo.js?v=01012324"></script><script src="guard.js?v=01012324"></script><script src="limit.js?v=01012324"></script><script src="undo.js?v=01012324"></script>
-<script src="home.js?v=01012324"></script><script src="charge.js?v=01012324"></script><script src="version.js?v=01012324"></script><script src="skin.js?v=01012324"></script>
-<script src="acct.js?v=01012324"></script>
-<script src="board.js?v=01012324"></script>
-<script src="stats.js?v=01012324"></script>
+<script src="data.js?v=01012357"></script>
+<script src="data2.js?v=01012357"></script>
+<script src="rules.js?v=01012357"></script>
+<script src="items.js?v=01012357"></script>
+<script src="chapter1.js?v=01012357"></script>
+<script src="treasure.js?v=01012357"></script>
+<script src="hunt.js?v=01012357"></script>
+<script src="heroes.js?v=01012357"></script>
+<script src="heroes2.js?v=01012357"></script>
+<script src="heroes3.js?v=01012357"></script>
+<script src="jobs.js?v=01012357"></script>
+<script src="terrain.js?v=01012357"></script>
+<script src="art.js?v=01012357"></script>
+<script src="core.js?v=01012357"></script>
+<script src="promo.js?v=01012357"></script>
+<script src="talents.js?v=01012357"></script>
+<script src="sea.js?v=01012357"></script>
+<script src="fields.js?v=01012357"></script>
+<script src="world.js?v=01012357"></script>
+<script src="worldart.js?v=01012357"></script>
+<script src="chapter2.js?v=01012357"></script>
+<script src="talk.js?v=01012357"></script>
+<script src="ui.js?v=01012357"></script>
+<script src="arena.js?v=01012357"></script>
+<script src="intro.js?v=01012357"></script>
+<script src="config.js?v=01012357"></script>
+<script>window.LB_VER="版本 01012357"</script>
+<script src="webapi.js?v=01012357"></script>
+<script src="cloud.js?v=01012357"></script>
+<script src="special.js?v=01012357"></script>
+<script src="sheep.js?v=01012357"></script>
+<script src="plots.js?v=01012357"></script>
+<script src="kit.js?v=01012357"></script>
+<script src="dot.js?v=01012357"></script>
+<script src="boss.js?v=01012357"></script>
+<script src="azure.js?v=01012357"></script>
+<script src="gods.js?v=01012357"></script>
+<script src="zoom.js?v=01012357"></script>
+<script src="loot.js?v=01012357"></script>
+<script src="hub.js?v=01012357"></script>
+<script src="scatter.js?v=01012357"></script>
+<script src="ambush.js?v=01012357"></script>
+<script src="twist.js?v=01012357"></script>
+<script src="sound.js?v=01012357"></script>
+<script src="jobtree.js?v=01012357"></script><script src="guide.js?v=01012357"></script>
+<script src="twin.js?v=01012357"></script>
+<script src="rework.js?v=01012357"></script>
+<script src="tank.js?v=01012357"></script>
+<script src="relic.js?v=01012357"></script><script src="cars.js?v=01012357"></script>
+<script src="geji.js?v=01012357"></script><script src="brief.js?v=01012357"></script><script src="deploy.js?v=01012357"></script><script src="mptea.js?v=01012357"></script><script src="arts.js?v=01012357"></script><script src="crit.js?v=01012357"></script><script src="gear.js?v=01012357"></script>
+<script src="duo.js?v=01012357"></script>
+<script src="tease.js?v=01012357"></script><script src="vet.js?v=01012357"></script>
+<script src="unseen.js?v=01012357"></script><script src="quest.js?v=01012357"></script><script src="spar.js?v=01012357"></script><script src="record.js?v=01012357"></script><script src="bigmap.js?v=01012357"></script><script src="s1call.js?v=01012357"></script><script src="convoy.js?v=01012357"></script><script src="seek.js?v=01012357"></script><script src="burn.js?v=01012357"></script><script src="fort.js?v=01012357"></script>
+<script src="test.js?v=01012357"></script>
+<script src="cursor.js?v=01012357"></script><script src="danger.js?v=01012357"></script><script src="keys.js?v=01012357"></script>
+<script src="boar.js?v=01012357"></script>
+<script src="resume.js?v=01012357"></script>
+<script src="solo.js?v=01012357"></script><script src="guard.js?v=01012357"></script><script src="limit.js?v=01012357"></script><script src="undo.js?v=01012357"></script>
+<script src="auto.js?v=01012357"></script><script src="home.js?v=01012357"></script><script src="charge.js?v=01012357"></script><script src="version.js?v=01012357"></script><script src="skin.js?v=01012357"></script>
+<script src="acct.js?v=01012357"></script>
+<script src="board.js?v=01012357"></script>
+<script src="stats.js?v=01012357"></script>
 <script data-goatcounter="https://gtkuang.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

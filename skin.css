@@ -88,3 +88,7 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 .tcard .why{grid-column:1/-1;font-style:normal;font-size:14px}.tcards.tcards.sm .tcard>.why{display:block}
 #vet .zf{display:block;width:min(100%,300px);margin:10px 0 2px}
 #title .by .ver{display:block;margin-bottom:3px}#menu p.ver{margin:4px 2px 0;font-size:13px;line-height:1.5;text-align:center;color:#c9ad84}
+
+#auto.on{background:#8a2a1c;color:#fff;border-color:#f0c65a}
+#tabs button,.strip.strip button{position:relative}.nbd{position:absolute;left:-6px;top:-7px;z-index:2;display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e0281c;color:#fff;border:2px solid #fff3dc;font:700 13px/1 "Noto Sans TC",sans-serif;font-style:normal;box-shadow:0 1px 3px #0008;box-sizing:border-box}.strip.strip .nbd{left:1px;top:1px}
+@media(max-width:600px){body[data-scene=battle] .tools{gap:6px;flex-wrap:nowrap;width:100%}body[data-scene=battle] .tools>button,body[data-scene=battle] .mnw>button{padding-inline:8px;font-size:15px;white-space:nowrap}body[data-scene=battle] .tools>button{flex:1 1 auto}}

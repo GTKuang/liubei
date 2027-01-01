@@ -17,7 +17,7 @@ const DUELST={n:'單挑',kind:'main',max:SOLO.max,goal:'擊退華雄',boss:'hx',
  TIPS.s3='中間有河，石橋兩格寬，木橋一格寬，最南邊還有一處淺灘。關羽該什麼時候去找華雄，先想好。'}
 const soloOn=()=>!!S?.dl;
 /* 現在能不能單挑 */
-function soloPair(){if(!S||S.dl||speed>=50||S.phase=='over'||!ST()?.solo||S.ev.dln)return null;const[a,b]=ST().solo.map(get);return a&&b&&a.hp>0&&b.hp>0&&dist(a,b)==1?[a,b]:null}
+function soloPair(){if(!S||S.dl||speed>=50||autoRun||S.phase=='over'||!ST()?.solo||S.ev.dln)return null;const[a,b]=ST().solo.map(get);return a&&b&&a.hp>0&&b.hp>0&&dist(a,b)==1?[a,b]:null}
 const SOLOK=['map','units','turn','fire','ash','ohp','vill','chest','phase'];
 async function soloGo(a,b){const o={};for(const k of SOLOK)o[k]=S[k];const keepU=u=>({x:u.x,y:u.y,sx:u.sx,sy:u.sy,acted:u.acted,mv1:u.mv1,at1:u.at1,hold:u.hold,zone:u.zone,post:u.post,re:u.re}),ka=keepU(a),kb=keepU(b),f0=from;
  busy=true;sel=reach=aim=spell=null;tac=null;mode='idle';drawUnits();focusOn(b.x,b.y);window.Snd?.fx('duel');
