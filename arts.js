@@ -22,7 +22,7 @@ const artCells=(u,k,t)=>{const kind=ARTS[u.cls][k][2],o=[];for(let y=0;y<H;y++)f
 const artNo=(u,k)=>u.seal?'戰術被封':u.mp<artMP(u,k)?'MP 不夠':(k=='hit'||ARTS[u.cls][k][2]=='rnd'?live(1-u.side).some(e=>can(u,e)):ARTS[u.cls][k][2]=='ring'?artHits(u,k,u).some(e=>e.side!=u.side):DIR.some(([a,b])=>artHits(u,k,{x:u.x+a,y:u.y+b}).some(e=>e.side!=u.side)))?'':(!u.side&&obsOf(u).length?'戰法打不了'+obsOf(u)[0].name+'，請用攻擊':'範圍內沒有敵軍');
 async function artGo(u,t,k){const a=ARTS[u.cls][k],m=artMul(u,k),n=live(1).length;let l=artHits(u,k,t);if(!l.length)return;u.mp-=artMP(u,k);await cutin(u,a[0]);
  if(k=='hit')return battle(u,l[0],{mul:m,tag:`用${a[0]}攻擊`});
- if(a[2]=='rnd')l=l.map(e=>[Math.random(),e]).sort((x,y)=>x[0]-y[0]).slice(0,3).map(e=>e[1]);let g=0;
+ if(a[2]=='rnd')l=l.map(e=>[rnd(),e]).sort((x,y)=>x[0]-y[0]).slice(0,3).map(e=>e[1]);let g=0;
  for(const e of l){if(u.hp<=0)break;await strike(u,e,{mul:m,tag:`用${a[0]}打中`});if(e.hp<=0&&e.side!=u.side){gain(u,e,true);g=1}}
  const f=l.find(e=>e.side!=u.side);if(!g&&f)gain(u,f,false);if(typeof wuGo=='function')wuGo(u,n)}
 /* 電腦選到戰法時，會從 cast 進來 */

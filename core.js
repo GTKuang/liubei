@@ -3,7 +3,9 @@ const $=i=>document.getElementById(i), C=48, els=new Map();
 /* 地圖大小跟著目前的地圖走 */
 Object.defineProperty(globalThis,'W',{get:()=>MAP?MAP[0].length:16});Object.defineProperty(globalThis,'H',{get:()=>MAP?MAP.length:12});
 let MAP=null,S=null,P=null,busy=false,mode='idle',sel=null,reach=null,aim=null,from=null,cur=null,look='lb',scene='title',speed=1,armed=false,spell=null,moving=false,hint=null,yell=false,tac=null,menu=null;
-const ST=()=>S.dl?DUELST:STAGES[S.stage], roll=p=>Math.random()*100<p, clip=(v,a,b)=>Math.max(a,Math.min(b,v)), DIR=[[1,0],[-1,0],[0,1],[0,-1]], key=(x,y)=>y*W+x;
+/* 我軍行動的機率：照「回合＋誰＋做什麼＋對誰」算出固定的結果（undo.js 在出手時設 rSt），回上一動再做同樣的事，結果一樣；其他時候照常隨機 */
+let rSt=0;const rnd=()=>{if(!rSt||!S||S.phase!='player')return Math.random();rSt=(rSt+0x6D2B79F5)|0;let t=Math.imul(rSt^rSt>>>15,1|rSt);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ST=()=>S.dl?DUELST:STAGES[S.stage], roll=p=>rnd()*100<p, clip=(v,a,b)=>Math.max(a,Math.min(b,v)), DIR=[[1,0],[-1,0],[0,1],[0,-1]], key=(x,y)=>y*W+x;
 /* eye：畫面和點選時打開，看不見的敵人就不會從畫面、按鈕或範圍漏出來 */
 let eye=0;
 const live=s=>S.units.filter(u=>u.hp>0&&(s===undefined||u.side==s)&&(!eye||!u.side||shown(u))), unitAt=(x,y)=>live().find(u=>onCell(u,{x,y})), get=id=>S.units.find(u=>u.id==id), gapX=(p,pb,q,qb)=>Math.max(0,q-p-(pb?1:0),p-q-(qb?1:0)), dist=(a,b)=>a.big||b.big?gapX(a.x,a.big,b.x,b.big)+gapX(a.y,a.big,b.y,b.big):Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -124,9 +126,9 @@ async function play(list,title){let quiet=false;for(const[n,l]of list.entries())
 /* ===== 傷亡 ===== */
 function hurt(t,n,r){if(has(t,0))r*=.7;r*=1-fxv(t,'keep')/100;n=Math.max(1,Math.floor(n));let ex='';if(fxv(t,'mshield')&&t.mp>0){const c=Math.min(Math.floor(n*fxv(t,'mshield')/100),t.mp*5),m=Math.ceil(c/5);if(m){t.mp-=m;n=Math.max(1,n-c);ex+=`，${m} MP 擋下 ${c} 傷害`}}
  if(n>=t.hp&&fxv(t,'undy')&&!t.undy){t.undy=1;const q=Math.round(t.max*fxv(t,'undy')/100);t.inj=Math.min(t.inj,t.max-q);n=t.hp-1;t.hp=n+q;t.inj=Math.min(t.inj,t.max-t.hp);ex+=`，${(i=>i?itN(i):`天賦「${talOf(t).find(x=>x[2].undy)?.[0]}」`)(Object.values(t.eq).find(i=>i?.e.undy))}救了他一命`;pop(t,'死裡逃生','#ffe27a')}
- n=Math.min(n,t.hp);if(backNow(t))n=Math.min(n,Math.max(1,t.hp-Math.ceil(t.max*.3)));const k=Math.floor(n*r+Math.random());t.hp-=n;t.inj+=n-Math.min(k,n);const e=els.get(t.id)?.querySelector('.body');if(e&&speed<50){e.classList.remove('hit');void e.getBoundingClientRect();e.classList.add('hit')}S.sum[t.side].k+=Math.min(k,n);S.sum[t.side].j+=n-Math.min(k,n);if(!beast(t))ex+=raiseDead(t,Math.min(k,n));return beast(t)?`損失 ${n} 體力${ex}`:`損失 ${n} 兵（陣亡 ${Math.min(k,n)}、受傷 ${n-Math.min(k,n)}）${ex}`}
+ n=Math.min(n,t.hp);if(backNow(t))n=Math.min(n,Math.max(1,t.hp-Math.ceil(t.max*.3)));const k=Math.floor(n*r+rnd());t.hp-=n;t.inj+=n-Math.min(k,n);const e=els.get(t.id)?.querySelector('.body');if(e&&speed<50){e.classList.remove('hit');void e.getBoundingClientRect();e.classList.add('hit')}S.sum[t.side].k+=Math.min(k,n);S.sum[t.side].j+=n-Math.min(k,n);if(!beast(t))ex+=raiseDead(t,Math.min(k,n));return beast(t)?`損失 ${n} 體力${ex}`:`損失 ${n} 兵（陣亡 ${Math.min(k,n)}、受傷 ${n-Math.min(k,n)}）${ex}`}
 let cureMen=(t,n)=>{n=Math.min(Math.floor(n),t.inj);t.hp+=n;t.inj-=n;return n};
-const vary=()=>.94+Math.random()*.12;
+const vary=()=>.94+rnd()*.12;
 function gain(u,t,kill){if(u.side||u.hp<=0||t.id&&t.side===u.side)return;const d=t.lv-u.lv;addExp(u,Math.round(Math.max(2,10+2*d)*(kill?4:1)*(kill&&t.boss?2:1)*(1+fxv(u,'exp')/100)))}
 function addExp(u,e){if(u.lv>=CAP)return;u.exp+=e;while(u.exp>=100&&u.lv<CAP){u.exp-=100;u.lv++;refit(u);const m=u.max;const bw=u.cls=='arc'&&bowTab(u).find(b=>b.lv==u.lv);if(bw&&S&&u.x!==undefined)say(`${u.name}的射程提升：${bw.t}`);if(S&&u.x!==undefined){pop(u,bw?'射程提升':'升級','#ffe27a');say(`${u.name} 升到 Lv ${u.lv}，兵力上限 ${m}${TLV.includes(u.lv)?'，可以選新的天賦':''}`)}}}
 /* 打中之後的寶物效果 */
@@ -250,7 +252,7 @@ const fresh=u=>{if(u.sheep){u.acted=true;return}u.sx=u.x;u.sy=u.y;u.acted=false;
 const movedNow=()=>!!from&&(from.x!=sel.x||from.y!=sel.y);
 async function after(u,kind){const two=kind=='at1'&&u.dbl;if(two)u.dbl=0;else u[kind]=1;if(from&&(from.x!=u.x||from.y!=u.y))u.mv1=1;if(two)u.mv1=u.re=0;else if(kind=='at1'&&u.sub=='lcv'&&u.mv1&&!u.re){u.re=1;u.mv1=0}if(u.hp<=0||u.mv1&&u.at1)return finish(u);
  land(u);aim=spell=from=sel=reach=menu=null;mode='idle';if(await check())return;if(u.hp<=0||u.acted)return finish(u);sel=u;look=u.id;mode='sel';reach=paths(u);busy=false;keep();draw()}
-async function finish(u){land(u);u.acted=true;sel=reach=aim=from=spell=menu=null;mode='idle';if(await check())return;busy=false;keep();draw();if(live(0).every(v=>v.acted)){await sleep(350);if(!busy&&S?.phase=='player')endTurn()}}
+async function finish(u){land(u);u.acted=true;sel=reach=aim=from=spell=menu=null;mode='idle';if(await check())return;busy=false;keep();draw();if(live(0).every(v=>v.acted)){const me=S;await unHold();if(!busy&&S===me&&S.phase=='player'&&live(0).every(v=>v.acted))endTurn()}}
 function rest(side){for(const u of live(side)){fresh(u);if(fxv(u,'clean')&&sick(u)){u.conf=u.mix=u.psn=u.seal=u.slow=u.brn=u.bld=0;{const i=Object.values(u.eq||{}).find(i=>i?.u&&UNI[i.u]?.e?.clean),n=i?UNI[i.u].n:'';pop(u,n?`${n} 解除`:'解除','#ffe27a');say(n?`${u.name} 的${n}解除了異常狀態`:`${u.name} 的異常狀態解除了`)}}for(const k of['seal','slow'])if(u[k])u[k]--;
  if(u.psn){u.psn--;const q=u.hp,s=hurt(u,u.max*(u.big?.02:.06),.1);pop(u,q-u.hp,'#a6e06a');say(`${u.name} 毒發，${s}`);if(u.hp<=0){say(`${u.name} ${gone(u)}`);continue}}u.shout=0;if(u.conf&&!--u.conf)say(`${u.name} 恢復秩序`);if(u.conf)u.acted=true;for(const k in u.bf)if(--u.bf[k][1]<=0)delete u.bf[k];
  scorch(u);if(u.hp<=0)continue;const n=cureMen(u,u.inj*u.ab[4]/100*RULE.regen*(has(u,4)?2:1)+(at(u.x,u.y).heal&&!burning(u.x,u.y)?HEAL[cell(u.x,u.y)]||40:0)+fxv(u,'regen'));if(n){pop(u,'歸隊 '+n,u.side?'#ffc9b8':'#e9f3d0');say(`${u.name} 有 ${n} 名傷兵自然歸隊`)}if(u.mmp&&S.turn>1)u.mp=Math.min(u.mmp,u.mp+RULE.mpBack(u.ab[4])+(MAP[u.y][u.x]=='D'?12:0)+fxv(u,'mpr'))}}

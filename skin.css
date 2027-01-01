@@ -84,3 +84,6 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 #jtree summary::after{content:none!important;display:none!important}
 #title .by{position:absolute;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;font-size:13px;letter-spacing:.08em;color:#c9a870}
 @media(max-height:680px){#title .by{position:static;text-align:right;margin-top:14px}}
+#turn.late{color:#ff8a6a}
+.tcard .why{grid-column:1/-1;font-style:normal;font-size:14px}.tcards.tcards.sm .tcard>.why{display:block}
+#vet .zf{display:block;width:min(100%,300px);margin:10px 0 2px}

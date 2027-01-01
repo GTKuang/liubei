@@ -20,7 +20,7 @@ function brWake(u){if(S.ev.brw)return;S.ev.brw=1;for(const e of live(1))if(e!=u)
 /* 往哪裡跑：離人遠、四周開闊，加一點隨機。回傳 [跑到哪一格, 離最近的人幾格] */
 function brSpot(u,run){const o=u.bf.mv;delete u.bf.mv;const go=Math.max(1,run-(u.slow?BOAR.slow:0));u.bf.mv=[go-mvOf(u),2];const ps=[...paths(u).values()].filter(n=>!n.pass);if(o)u.bf.mv=o;else delete u.bf.mv;
  const l=live(0),near=n=>Math.min(...l.map(t=>dist(t,n))),open=n=>{let k=0;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(MAP[n.y+y]?.[n.x+x]&&at(n.x+x,n.y+y).c)k++;return k};
- return ps.map(n=>[n,near(n),Math.min(near(n),8)*3+open(n)*.35+Math.random()*5]).sort((a,b)=>b[2]-a[2])[0]}
+ return ps.map(n=>[n,near(n),Math.min(near(n),8)*3+open(n)*.35+rnd()*5]).sort((a,b)=>b[2]-a[2])[0]}
 async function brRun(u,run,w){look=u.id;focusOn(u.x,u.y);if(speed<50){pop(u,w,'#ffcf4a');window.Snd?.fx('crit')}await sleep(260);const[n,d]=brSpot(u,run);if(n.x!=u.x||n.y!=u.y)await walk(u,n);if(speed<50)focusOn(u.x,u.y);return d}
 async function brHit(u,t,up){const o=u.bf.atk;u.bf.atk=[up,2];const q=t.hp;await battle(u,t);if(o)u.bf.atk=o;else delete u.bf.atk;
  if(t.hp>0&&t.hp<q&&!t.conf&&!has(t,3)&&roll(BOAR.daze)){t.conf=2;pop(t,'撞暈','#d6a5ff');say(`${t.name} 被撞得暈頭轉向，下一回合不能行動`);if(speed<50)drawUnits()}}

@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 關卡編號：主線 1A、1B…，支線 1之1、1之2… =====
  新增關卡時加在這裡，就會有編號，測試選單也會自動出現 */
-const CODE={main:{1:['s1','s2','zz','m','s3','s4'],2:['x0','x1','x2','x3','xw','xt','x4'],3:['yw']},side:{1:['a','c','b','h_wolf','h_boar','h_horse','h_tiger','drg','cv'],2:['xb','xc','xa','azu','bhu','xwu','zque','twn','h_yin','si','h_bear','h_snake']}};
+const CODE={main:{1:['s1','s2','zz','m','s3','s4'],2:['x0','x1','x2','x3','xw','xt','x4'],3:['yw']},side:{1:['a','c','b','h_wolf','h_boar','h_horse','h_tiger','drg','cv','sk','sj'],2:['xb','xc','xa','azu','bhu','xwu','zque','twn','h_yin','si','h_bear','h_snake']}};
 if(NO3)delete CODE.main[3];
 if(window.NO2){delete CODE.main[2];delete CODE.side[2]}
 const codeOf={};for(const c in CODE.main)CODE.main[c].forEach((id,i)=>codeOf[id]=c+String.fromCharCode(65+i));for(const c in CODE.side)CODE.side[c].forEach((id,i)=>codeOf[id]=`${c}之${i+1}`);
@@ -11,9 +11,9 @@ for(const id in codeOf)if(STAGES[id])STAGES[id].n=codeOf[id]+' '+STAGES[id].n;
 const DEV=false;
 if(!DEV)TABS.splice(TABS.findIndex(t=>t[0]=='arena'),1);
 /* 建議等級 */
-const TLVS={cv:5,s1:2,s2:4,zz:6,s3:7,s4:9,a:3,c:5,b:8,h_wolf:4,h_boar:4,h_horse:5,h_tiger:5,h_leo:6,h_bear:6,h_snake:8,x1:11,x2:12,x3:14,xw:14,x4:17,xb:12,xc:13,xa:16,drg:14,azu:14,bhu:15,xwu:16,zque:17,yw:18,twn:16,h_yin:13,si:14};
+const TLVS={cv:5,sk:5,sj:5,s1:2,s2:4,zz:6,s3:7,s4:9,a:3,c:5,b:8,h_wolf:4,h_boar:4,h_horse:5,h_tiger:5,h_leo:6,h_bear:6,h_snake:8,x1:11,x2:12,x3:14,xw:14,x4:17,xb:12,xc:13,xa:16,drg:14,azu:14,bhu:15,xwu:16,zque:17,yw:18,twn:16,h_yin:13,si:14};
 const TDEN={'t_':'一般山賊','t_gang':'擒賊先擒王','t_bolt':'落雷','t_raise':'死人復活','t_scat':'霧中失散','t_amb':'林間伏兵'};
-const TSUB={lb:'kin',gy:'icv',zf:'lcv',zjg:'hvy',ty:'pike',gsy:'lbw',gaoy:'ce',jy:'sup',miz:'sup',qz:'icv',chend:'icv',sunq:'ce',dchan:'ge'}, TALL=['lb','gy','zf','zjg','gsy','gaoy','jy','ty','qz','chend','miz','sunq','dchan'];
+const TSUB={lb:'kin',gy:'icv',zf:'lcv',zjg:'hvy',ty:'pike',gsy:'lbw',gaoy:'ce',jy:'sup',miz:'sup',qz:'icv',chend:'icv',sunq:'ce',dchan:'ge',xhb:'cbw',lyan:'sup'}, TALL=['lb','gy','zf','zjg','gsy','gaoy','jy','ty','qz','chend','miz','sunq','dchan','xhb','lyan'];
 const TGEAR=['凡品','良品','精品','名品','神武'];
 let tt={id:'s1',lv:2,gear:0,diff:0,src:'new',ids:null,jobs:{},story:1,kit:1};
 try{Object.assign(tt,JSON.parse(localStorage.getItem('liubei-test')||'{}'))}catch{}
