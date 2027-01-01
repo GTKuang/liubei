@@ -36,7 +36,7 @@ const hitBy=l=>live(0).filter(u=>l.some(([x,y])=>x==u.x&&y==u.y));
 const drUp=()=>1+Math.max(0,S.lv-DRG.up[0])*DRG.up[2];
 const drFire=(u,t,c)=>Math.max(RULE.min,(RULE.mbase+(mAtk(u)-mDef(t))*RULE.magic)*c*(1+fxv(t,'burn')/100)*(1-fxv(t,'mdmg')/100)*facM(u)*dfm(u)*drUp()*vary());
 /* 一定燒得起來：不管燒過沒有、潑過水沒有 */
-function forceFire(x,y){const f=FLAME[MAP[y][x]];if(!f)return;S.ash=S.ash.filter(k=>k!=key(x,y));const b=burning(x,y);if(b)b.t=f.t;else S.fire.push({x,y,t:f.t})}
+function forceFire(x,y){const f=FLAME[MAP[y][x]];if(!f||raining())return;S.ash=S.ash.filter(k=>k!=key(x,y));const b=burning(x,y);if(b)b.t=f.t;else S.fire.push({x,y,t:f.t})}
 function drHurt(u,t,n,how){const q=t.hp,s=hurt(t,n,.25);pop(t,q-t.hp,'#ffb04a');say(`${t.name} 被${how}，${s}`);if(t.hp<=0)say(`${t.name} ${gone(t)}`)}
 const fxG=(h,ms,kf)=>{if(speed>49)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=h;$('fx').append(g);g.animate(kf||[{opacity:0},{opacity:1,offset:.2},{opacity:.9,offset:.7},{opacity:0}],{duration:ms/speed,fill:'forwards'}).onfinish=()=>g.remove()};
 const DRA={

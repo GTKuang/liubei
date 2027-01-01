@@ -13,7 +13,7 @@ const live=s=>S.units.filter(u=>u.hp>0&&(s===undefined||u.side==s)&&(!eye||!u.si
 const onCell=(u,c)=>u.big?c.x-u.x>=0&&c.x-u.x<2&&c.y-u.y>=0&&c.y-u.y<2:u.x==c.x&&u.y==c.y, cellsAt=u=>u.big?[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>({x:u.x+a,y:u.y+b})):[{x:u.x,y:u.y}], cheb=(a,b)=>Math.max(gapX(a.x,a.big,b.x,b.big),gapX(a.y,a.big,b.y,b.big));
 const at=(x,y)=>T[MAP[y][x]], hero=()=>get(ST().lead||'lb')||S.units[0];
 /* ===== 能力換算 ===== */
-const tierLv=lv=>lv>=30?2:lv>=15?1:0, K=u=>SUB[u.sub]||KIND2[u.cls], jobN=u=>K(u).n[tierLv(u.lv)], mvOf=u=>u.free?99:u.chn&&typeof SPAR!='undefined'&&!u.side&&ST()?.spar?SPAR.step:u.re?HITRUN:Math.max(1,K(u).mv[tierLv(u.lv)]+fxv(u,'mv')+(u.bf?.mv?.[0]||0)-(u.slow?2:0)), costAt=(u,x,y)=>fxv(u,'terr')?1:at(x,y).c?.[K(u).i]||1;
+const tierLv=lv=>lv>=30?2:lv>=15?1:0, K=u=>SUB[u.sub]||KIND2[u.cls], jobN=u=>K(u).n[tierLv(u.lv)], mvOf=u=>u.free?99:u.chn&&typeof SPAR!='undefined'&&!u.side&&ST()?.spar?SPAR.step:u.re?HITRUN:Math.max(1,K(u).mv[tierLv(u.lv)]+fxv(u,'mv')+(u.bf?.mv?.[0]||0)-(u.slow?2:0)-(u.cls=='cav'&&raining()?1:0)), costAt=(u,x,y)=>fxv(u,'terr')?1:at(x,y).c?.[K(u).i]||1;
 /* 能力依兵種自動成長：pt 是五種能力各長了多少。has：天賦裡的特殊本事 */
 const spent=pt=>pt.reduce((s,a)=>{for(let i=0;i<a;i++)s+=PT.cost(i);return s},0), has=(u,i)=>!!fxv(u,'sk'+i);
 const planPt=(cls,lv,pt=[0,0,0,0,0])=>{pt=[...pt];const w=PLAN[cls];let n=PT.per*(lv-1)-spent(pt);for(;;){let b=-1;w.forEach((v,i)=>{if(v&&pt[i]<PT.cap&&PT.cost(pt[i])<=n&&(b<0||(pt[i]+.5)/v<(pt[b]+.5)/w[b]))b=i});if(b<0)return pt;n-=PT.cost(pt[b]);pt[b]++}};
@@ -39,7 +39,9 @@ const advOf=(a,d)=>a.cls=='arc'&&d.sub=='icv'?1:a.sub=='pike'&&d.cls=='cav'?1.2:
 const zoc=(f,p)=>!meleeOk(f,p)?false:f.sub=='pike'?Math.max(Math.abs(f.x-p.x),Math.abs(f.y-p.y))==1:dist(f,p)==1;
 let dmgOf=(a,d,ax=a.x,ay=a.y)=>Math.max(RULE.min,Math.floor((RULE.base+(pAtk(a)-pDef(d)*(1-Math.min(60,fxv(a,'pen'))/100))*RULE.phys)*advOf(a,d)*eff(a,ax,ay)/(cover(d.x,d.y)?Math.max(1,eff(d)):eff(d))*(1-cover(d.x,d.y))*(1+(a.bf.atk?.[0]||0)/100)*(1-(d.bf.def?.[0]||0)/100)*(d.shout?1-cutOf(d):1)*(d.sub=='lbw'&&Math.abs(d.x-ax)<=1&&Math.abs(d.y-ay)<=1?1.2:1)*(fxv(a,'aim')&&ax==(a.sx??-1)&&ay==(a.sy??-1)?1+fxv(a,'aim')/100:1)*dfm(a)*facP(a)*armOf(d,ax,ay)*fxPhys(a,d,Math.abs(d.x-ax)>1||Math.abs(d.y-ay)>1)));
 const near=(t,c)=>[[0,0],...DIR].some(([x,y])=>c.includes(MAP[t.y+y]?.[t.x+x]||'-')), burning=(x,y)=>S.fire.find(f=>f.x==x&&f.y==y);
-const wet=t=>[[0,0],...DIR].some(([x,y])=>WETS.includes(MAP[t.y+y]?.[t.x+x]||'-'));
+/* 下雨：S.rain 是雨下到第幾回合；大旱的關卡火燒得更快（sky.js） */
+const raining=()=>!!S&&S.rain>=S.turn, dryF=f=>f&&ST()?.dry?{...f,ig:Math.min(95,f.ig*1.6),sp:f.sp*1.35,t:f.t+1}:f;
+const wet=t=>raining()||[[0,0],...DIR].some(([x,y])=>WETS.includes(MAP[t.y+y]?.[t.x+x]||'-'));
 let spDmg=(a,d,k)=>{const s=SP[k];return s.c&&!s.heal?Math.max(RULE.min,Math.floor((RULE.mbase+(mAtk(a)-mDef(d))*RULE.magic)*s.c*(s.el=='fire'&&MAP[d.y][d.x]=='t'?1.2:s.el=='water'&&(d.hot||MAP[d.y][d.x]=='a')?d.hot?1.5:1.25:s.el=='fire'&&d.hot?.3:1)*(1+(fxv(a,s.el)+(s.el=='fire'?fxv(d,'burn'):0))/100)*(1-fxv(d,'mdmg')/100)*spMul(jobKey(a),k)*facM(a)*dfm(a))):0};
 const spHit=(a,d,k)=>Math.round(clip((SP[k].hit||88)+(a.ab[3]-(d.ab[3]+d.ab[4])/2)*.4+fxv(a,'sph'),20,100));
 const healOf=(a,k)=>Math.floor((a.ab[4]+a.lv*2+a.es.mat)*SP[k].c*spMul(jobKey(a),k)*facM(a)*(1+fxv(a,'healup')/100));
@@ -47,7 +49,7 @@ const healOf=(a,k)=>Math.floor((a.ab[4]+a.lv*2+a.es.mat)*SP[k].c*spMul(jobKey(a)
 const HCR={from:50,per:.6,min:5,max:40,mul:1.5}, healCr=a=>Math.round(clip((a.ab[2]-HCR.from)*HCR.per+(a.bf.crit?.[0]||0)+fxv(a,'crit'),HCR.min,HCR.max));
 const mpCut=(u,v)=>Math.ceil(v*(has(u,3)?.75:1)*(1-fxv(u,'mp')/100)), mpc=(u,k)=>mpCut(u,SP[k].mp);
 /* 武將的戰法也花 MP：衝鋒、叫陣、火箭 */
-const TACT={cav:CHG,inf:YELL,arc:FAR}, tacOf=u=>u.sub=='cbw'?PRC:TACT[u.cls], tcost=u=>u.cls=='inf'&&tank3(u)?0:mpCut(u,tacOf(u).mp), tacNo=u=>u.seal?'戰術被封':u.mp<tcost(u)?'MP 不夠':'', ultCost=u=>mpCut(u,ULTMP), hasUlt=u=>!!ULT[u.sub]&&u.lv>=MASTER, ultNo=u=>u.seal?'戰術被封':u.ulted?'這場用過了':u.mp<ultCost(u)?'MP 不夠':u.sub=='ram'&&u.x!==undefined&&!obsOf(u).length?'身旁沒有城門或城牆':'';
+const TACT={cav:CHG,inf:YELL,arc:FAR}, tacOf=u=>u.sub=='cbw'?PRC:TACT[u.cls], tcost=u=>u.cls=='inf'&&tank3(u)?0:mpCut(u,tacOf(u).mp), tacNo=u=>u.seal?'戰術被封':u.cls=='arc'&&u.sub!='cbw'&&raining()?'下雨，點不著火':u.mp<tcost(u)?'MP 不夠':'', ultCost=u=>mpCut(u,ULTMP), hasUlt=u=>!!ULT[u.sub]&&u.lv>=MASTER, ultNo=u=>u.seal?'戰術被封':u.ulted?'這場用過了':u.mp<ultCost(u)?'MP 不夠':u.sub=='ram'&&u.x!==undefined&&!obsOf(u).length?'身旁沒有城門或城牆':'';
 const spells=u=>u.sp.filter(k=>(K(u).sp||SP[k]?.any)&&usable(jobKey(u),k)), healer=u=>u.cls=='sup', shoots=u=>!!K(u).rg, srOf=(u,k)=>k&&SP[k].heal?healR(u)+(SP[k].far||0):3+(tierLv(u.lv)>0?1:0);
 /* 治療和增益的距離跟著等級變遠：1 級 3 格、8 級 4 格；軍醫 15 級 5 格、22 級 6 格、30 級 7 格 */
 const HEALR=[[30,7],[22,6],[15,5],[8,4],[1,3]], healR=u=>{const n=HEALR.find(([l])=>u.lv>=l)[1];return u.cls=='sup'?n:Math.min(4,n)};
@@ -60,10 +62,10 @@ const bfUp=(t,k,v,n)=>{const b=t.bf[k];return !b||v>b[0]||v==b[0]&&n>b[1]}, addB
 const need=(t,k)=>SP[k].clean?!!sick(t):SP[k].buff?bfUp(t,SP[k].buff,SP[k].v,3):t.inj>0;
 const zone=(t,r)=>x=>r==2?cheb(x,t)<=1:dist(x,t)<=(r?1:0);
 const inArea=(t,k)=>SP[k].el=='out'?[]:live(t.side).filter(zone(t,SP[k].r)).filter(x=>SP[k].heal?need(x,k):!SPST[SP[k].el]?.mind||!has(x,3));
-const spOk=(a,t,k,p=a)=>{const s=SP[k];return s.el!='out'&&!a.seal&&a.mp>=mpc(a,k)&&dist(p,t)<=srOf(a,k)&&(s.heal?t.side==a.side&&(need(t,k)||s.r&&inArea(t,k).length>0):t.side!=a.side&&!geNo(t,k)&&(s.el!='water'||wet(p))&&(s.el!='mpd'||t.mp>0)&&(s.el!='rock'||near(t,'mMR'))&&!(SPST[s.el]&&(t[SPST[s.el].f]||SPST[s.el].mind&&has(t,3)))&&!(s.el=='fire'&&MAP[t.y][t.x]=='r'))};
+const spOk=(a,t,k,p=a)=>{const s=SP[k];return s.el!='out'&&s.el!='wx'&&!(s.el=='fire'&&raining())&&!a.seal&&a.mp>=mpc(a,k)&&dist(p,t)<=srOf(a,k)&&(s.heal?t.side==a.side&&(need(t,k)||s.r&&inArea(t,k).length>0):t.side!=a.side&&!geNo(t,k)&&(s.el!='water'||wet(p))&&(s.el!='mpd'||t.mp>0)&&(s.el!='rock'||near(t,'mMR'))&&!(SPST[s.el]&&(t[SPST[s.el].f]||SPST[s.el].mind&&has(t,3)))&&!(s.el=='fire'&&MAP[t.y][t.x]=='r'))};
 /* 火計可以指定空地：範圍內有敵軍，或那一格燒得起來 */
 const inZone=(x,y,r)=>{const o=[];for(let b=y-1;b<=y+1;b++)for(let a=x-1;a<=x+1;a++)if(a>=0&&b>=0&&a<W&&b<H&&zone({x,y},r)({x:a,y:b}))o.push([a,b]);return o};
-const spTile=(a,x,y,k)=>SP[k].el=='out'?!a.seal&&a.mp>=mpc(a,k)&&dist(a,{x,y})<=srOf(a)&&inZone(x,y,SP[k].r).some(c=>burning(...c)||flam(...c))?{x,y,side:1-a.side,tile:1}:null:SP[k].el=='fire'&&!a.seal&&a.mp>=mpc(a,k)&&dist(a,{x,y})<=srOf(a)&&!(e=>e&&(a.side||!e.side||shown(e)))(unitAt(x,y))&&(OBK[cell(x,y)]?.wood||ignP(null,x,y)>0||!a.side&&unseen()||SP[k].r>0&&live(1-a.side).some(e=>(a.side||shown(e))&&zone({x,y},SP[k].r)(e)))?{x,y,side:1-a.side,tile:1}:null;
+const spTile=(a,x,y,k)=>SP[k].el=='out'?!a.seal&&a.mp>=mpc(a,k)&&dist(a,{x,y})<=srOf(a)&&inZone(x,y,SP[k].r).some(c=>burning(...c)||flam(...c))?{x,y,side:1-a.side,tile:1}:null:SP[k].el=='fire'&&!raining()&&!a.seal&&a.mp>=mpc(a,k)&&dist(a,{x,y})<=srOf(a)&&!(e=>e&&(a.side||!e.side||shown(e)))(unitAt(x,y))&&(OBK[cell(x,y)]?.wood||ignP(null,x,y)>0||!a.side&&unseen()||SP[k].r>0&&live(1-a.side).some(e=>(a.side||shown(e))&&zone({x,y},SP[k].r)(e)))?{x,y,side:1-a.side,tile:1}:null;
 const splashR=u=>u.sub=='treb'||u.sub=='lbw'?1:0, splash=(a,d)=>{if(splashR(a))return (a.sub=='treb'?live():live(d.side)).filter(zone(d,splashR(a))).filter(x=>x!=d);if(fxv(a,'pierce')){const e=unitAt(d.x*2-a.x,d.y*2-a.y);if(e&&e.side==d.side)return [e]}return []};
 const fragile=u=>['arc','sch','ce','sup','car','ge'].includes(u.cls)||u.id=='lb';
 /* 走路：只有敵方步兵能卡位 */
@@ -171,8 +173,8 @@ async function cast(a,t,k){if(speed<50)turnTo(a,t.x);const s=SP[k],l=inArea(t,k)
 /* ===== 火與風 ===== */
 const windTxt=()=>S.wind.s?`${WDIR[S.wind.d][0]}${WDIR[S.wind.d][1]}，${WIND[S.wind.s].n}`:'無風';
 /* 潑過水的格子，2 回合內點不著 */
-const damp=(x,y)=>S.damp?.[key(x,y)]>=S.turn;
-const flam=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!burning(x,y)&&!S.ash.includes(key(x,y))&&!damp(x,y)?FLAME[MAP[y][x]]:null;
+const damp=(x,y)=>raining()||S.damp?.[key(x,y)]>=S.turn;
+const flam=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!raining()&&!burning(x,y)&&!S.ash.includes(key(x,y))&&!damp(x,y)?dryF(FLAME[MAP[y][x]]):null;
 const ignP=(a,x,y)=>{const f=flam(x,y);return f?Math.min(95,f.ig+(a&&!f.stone?FAR.ign(a.lv)+fxv(a,'fmore'):0)):0};
 /* 火計的起火率 */
 const spIgn=(a,x,y)=>{const p=ignP(null,x,y);return p?Math.min(95,p+fxv(a,'fmore')):0};
@@ -182,7 +184,7 @@ function douse(t,r,nm){const n=S.fire.length;S.fire=S.fire.filter(f=>!zone(t,r)(
 function risk(){const m=new Map(),w=WIND[S.wind.s];for(const f of S.fire)DIR.forEach(([dx,dy],i)=>{const x=f.x+dx,y=f.y+dy,q=flam(x,y);if(!q)return;const k=!S.wind.s||i==S.wind.d?w.down:(i^1)==S.wind.d?w.up:w.side,p=Math.min(95,q.sp*k)/100;m.set(key(x,y),1-(1-(m.get(key(x,y))||0))*(1-p))});for(const[k,p]of m)m.set(k,p*100);return m}
 function fireTurn(){const nw=[...risk()].filter(([,p])=>roll(p)).map(([k])=>k);let ch=0;for(const f of S.fire)if(--f.t<=0){if(MAP[f.y][f.x]=='b'){f.t=0;S.fire=S.fire.filter(g=>g!=f);collapse(f.x,f.y);continue}S.ash.push(key(f.x,f.y));if(MAP[f.y][f.x]=='t'){MAP[f.y]=MAP[f.y].slice(0,f.x)+'w'+MAP[f.y].slice(f.x+1);ch=1}}
  S.fire=S.fire.filter(f=>f.t>0);for(const k of nw)ignite(k%W,Math.floor(k/W));if(nw.length)say(`火勢蔓延了 ${nw.length} 格`);
- if(roll(35)){const o=windTxt();S.wind=roll(25)?{d:Math.floor(Math.random()*4),s:S.wind.s}:{d:S.wind.d,s:clip(S.wind.s+(roll(50)?1:-1),0,2)};if(windTxt()!=o)say(`風向變了：${windTxt()}`)}
+ if(!(S.wk>=S.turn)&&roll(35)){const o=windTxt();S.wind=roll(25)?{d:Math.floor(Math.random()*4),s:S.wind.s}:{d:S.wind.d,s:clip(S.wind.s+(roll(50)?1:-1),0,2)};if(windTxt()!=o)say(`風向變了：${windTxt()}`)}
  if(ch&&speed<50)$('land').innerHTML=terrain()}
 function scorch(u){const f=burning(u.x,u.y);if(!f||fxv(u,'nofire'))return;const q=u.hp,s=hurt(u,u.max*FLAME[MAP[u.y][u.x]].hurt,S.stage=='arena'?0:.2);pop(u,q-u.hp,'#ff8a3c');say(`${u.name} 被火燒，${s}`);if(u.hp<=0)say(`${u.name} ${gone(u)}`)}
 /* ===== 衝鋒與火箭 ===== */
@@ -225,7 +227,7 @@ async function over(win,why){S.phase='over';S.result=win;draw();if(speed>50)retu
 
 /* ----- 戰場事件：增援、水淹 ----- */
 /* quick：場上的敵人清光了，下一批馬上來 */
-const wavesLeft=()=>(ST().waves||[]).some((w,i)=>w.t>S.turn&&!S.ev['w'+i]), waveNow=(w,i)=>!S.ev['w'+i]&&(w.t==S.turn||ST().quick&&w.t>S.turn&&!live(1).length);
+const wavesLeft=()=>(ST().waves||[]).some((w,i)=>w.t>S.turn&&!S.ev['w'+i]), waveNow=(w,i)=>!S.ev['w'+i]&&(w.rain&&S.ev.qr||w.t==S.turn||ST().quick&&w.t>S.turn&&!live(1).length);
 function freeNear(x,y,u){for(let d=0;d<9;d++)for(let a=-d;a<=d;a++)for(const b of new Set([d-Math.abs(a),Math.abs(a)-d])){const X=x+a,Y=y+b;if(X<0||Y<0||X>=W||Y>=H||!at(X,Y).c||'rbL'.includes(cell(X,Y))||unitAt(X,Y)||burning(X,Y))continue;return [X,Y]}return [x,y]}
 async function turnEv(){bdf=S.diff||0;for(const[wi,w]of(ST().waves||[]).entries())if(waveNow(w,wi)){S.ev['w'+wi]=1;const l=[];for(const f of wavePlus(w)){if(f[3]?.opt&&S.n<f[3].opt)continue;const u=foeMake(ST(),S.lv,f);if(get(u.id))continue;[u.x,u.y]=freeNear(u.x,u.y,u);S.units.push(u);l.push(u)}
   for(const[k,x,y]of w.ally||[]){if(get(k))continue;const u=allyMake(k,S.lv,x,y);[u.x,u.y]=freeNear(x,y,u);S.units.push(u);l.push(u)}

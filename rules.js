@@ -56,12 +56,14 @@ for(const k in SP)delete SP[k];Object.assign(SP,{
  spd1:{n:'疾行一',w:'sup',lv:1,ab:60,mp:16,r:0,heal:1,buff:'mv',v:2,price:120,col:'#a6e06a'},spd2:{n:'疾行二',w:'sup',lv:15,ab:78,mp:28,r:1,heal:1,buff:'mv',v:3,t:4,far:1,price:900,col:'#a6e06a'},
  cln1:{n:'清心一',w:'sup',lv:1,ab:60,mp:14,r:0,heal:1,clean:1,price:100,col:'#e8f4ff'},cln2:{n:'清心二',w:'sup',lv:12,ab:75,mp:24,r:2,heal:1,clean:1,price:600,col:'#e8f4ff'},
  // 滅火：any＝每種兵種都能學，智力門檻低
- out1:{n:'滅火一',w:'ce',any:1,lv:1,ab:30,mp:10,c:0,r:1,el:'out',price:80,col:'#7fd0ff'},out2:{n:'滅火二',w:'ce',any:1,lv:8,ab:45,mp:16,c:0,r:2,el:'out',price:300,col:'#7fd0ff'}});
+ out1:{n:'滅火一',w:'ce',any:1,lv:1,ab:30,mp:10,c:0,r:1,el:'out',price:80,col:'#7fd0ff'},out2:{n:'滅火二',w:'ce',any:1,lv:8,ab:45,mp:16,c:0,r:2,el:'out',price:300,col:'#7fd0ff'},
+ // 天變：打過關卡才學得到，只有策士能用（sky.js）
+ wnd1:{n:'喚風',w:'ce',wx:'wind',lv:5,ab:65,mp:24,c:0,r:0,el:'wx',price:400,col:'#a8ecd0'},rai1:{n:'祈雨',w:'ce',wx:'rain',lv:10,ab:70,mp:40,c:0,r:0,el:'wx',price:900,col:'#8fc4ff'}});
 /* 擾敵法術：f 狀態欄位、v 回合數（含施放那回合）、t 打中時的字、mind 沉著的人免疫 */
 const SPST={conf:{f:'conf',v:2,t:'混亂',n:'陷入混亂',d:'讓敵軍混亂，下一回合不能行動',mind:1},fake:{f:'mix',v:1,t:'中計',n:'中了偽報',d:'敵軍下一回合會亂打附近的部隊，七成五打自己人',mind:1},slow:{f:'slow',v:3,t:'遲緩',n:'走不快了',d:'敵軍移動力減 2，2 回合'},seal:{f:'seal',v:3,t:'封計',n:'被封住戰術',d:'敵軍不能用戰術和法術，2 回合'}};
 const sick=u=>u.conf||u.mix||u.psn||u.seal||u.slow||u.brn||u.bld;
 /* 策士 15 級前的法術都能學；軍師、軍醫只留對方最基本的一級法術。威力：本行 1，策士計策九成、治療八成，非本行七成 */
-const PROMO=15, usable=(cls,k)=>{const s=SP[k];return s?.w=='ge'?cls=='ge':!!s&&(!!s.any||s.w==cls||cls=='kin'||(cls=='ren'||cls=='sch')&&s.lv<PROMO||(cls=='ce'||cls=='sup')&&s.lv==1)}, spMul=(cls,k)=>SP[k].w==cls?1:cls=='ren'||cls=='kin'?SP[k].heal?.85:.9:cls=='sch'?SP[k].heal?.8:.9:.7;
+const PROMO=15, usable=(cls,k)=>{const s=SP[k];return s?.wx?['ce','sch','sup'].includes(cls):s?.w=='ge'?cls=='ge':!!s&&(!!s.any||s.w==cls||cls=='kin'||(cls=='ren'||cls=='sch')&&s.lv<PROMO||(cls=='ce'||cls=='sup')&&s.lv==1)}, spMul=(cls,k)=>SP[k].w==cls?1:cls=='ren'||cls=='kin'?SP[k].heal?.85:.9:cls=='sch'?SP[k].heal?.8:.9:.7;
 const BUFF={atk:['攻','物理攻擊傷害','#c8522a'],def:['守','受到的物理傷害減少','#2f6fae'],crit:['銳','暴擊率','#b08a1c'],mv:['速','移動力','#4a7a3a']}, bfTxt=(k,v)=>`${BUFF[k][1]}${k=='def'?'':'加'} ${v}${k=='mv'?'':'%'}`;
 let spTxt=k=>{const s=SP[k];return `${['單體','十字範圍','九宮格範圍'][s.r]}，MP ${s.mp}。${s.el=='out'?'撲滅範圍內的火，2 回合內燒不起來。沒有著火的地方也可以先潑水':s.buff?`${bfTxt(s.buff,s.v)}，${s.t||3} 回合${s.far?`，施法距離多 ${s.far} 格`:''}${s.r?'，範圍內只對我軍有效':''}`:s.clean?'解除混亂、偽報、中毒、灼燒、流血、封計、遲緩；從混亂恢復的人可以馬上行動':s.heal?`救回傷兵，威力 ${s.c}${s.r?'，範圍內只對我軍有效':''}`:SPST[s.el]?SPST[s.el].d:`威力 ${s.c}${s.el=='water'?'，施法的人要站在水邊，會澆熄範圍內的火':s.el=='rock'?'，目標要在丘陵上或山邊':'，可能讓地面起火，也能對空地放，目標在樹林裡威力加二成'}`}`};
 /* 人物與關卡 */

@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 遊戲指南：分類、標籤、搜尋 ===== */
 {const G=[...document.querySelectorAll('.gde')], CAT=['全部','入門','兵種','戰術','地形','裝備','養成'];let cat='全部',q='';
-$('spl').innerHTML=[['攻擊計策',b=>b.c&&!b.heal],['擾敵計策',b=>SPST[b.el]||b.el=='mpd'],['治療',b=>b.heal&&!b.buff],['增益',b=>b.buff],['滅火（每個武將都能學）',b=>b.any]].map(([n,f])=>`<tr><th colspan="2">${n}</th></tr>`+Object.entries(SP).filter(([,b])=>b.w!='ge'&&f(b)).map(([k,b])=>`<tr><td><b>${b.n}</b><br><small>Lv ${b.lv}，${b.w=='ce'?'智力':'精神力'} ${b.ab}</small></td><td>${spTxt(k)}</td></tr>`).join('')).join('');
+$('spl').innerHTML=[['攻擊計策',b=>b.c&&!b.heal],['擾敵計策',b=>SPST[b.el]||b.el=='mpd'],['治療',b=>b.heal&&!b.buff],['增益',b=>b.buff],['滅火（每個武將都能學）',b=>b.any],['天變（只有策士，打過關卡才學得到）',b=>b.wx]].map(([n,f])=>`<tr><th colspan="2">${n}</th></tr>`+Object.entries(SP).filter(([,b])=>b.w!='ge'&&f(b)).map(([k,b])=>`<tr><td><b>${b.n}</b><br><small>Lv ${b.lv}，${b.w=='ce'?'智力':'精神力'} ${b.ab}</small></td><td>${spTxt(k)}</td></tr>`).join('')).join('');
 const txt=new Map(G.map(d=>[d,d.textContent.toLowerCase()]));
 function paint(open){const w=q.toLowerCase().split(/\s+/).filter(Boolean);let n=0;for(const d of G){const ok=(!d.dataset.st||P?.done?.[d.dataset.st]||P?.met?.[d.dataset.st])&&(cat=='全部'||d.dataset.c==cat)&&w.every(x=>txt.get(d).includes(x));d.hidden=!ok;if(ok)n++}
  $('gucat').innerHTML=CAT.map(c=>`<button data-gc="${c}" aria-pressed="${c==cat}">${c}</button>`).join('');

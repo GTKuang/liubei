@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 關卡編號：主線 1A、1B…，支線 1之1、1之2… =====
  新增關卡時加在這裡，就會有編號，測試選單也會自動出現 */
-const CODE={main:{1:['s1','s2','zz','m','s3','s4'],2:['x0','x1','x2','x3','xw','xt','x4'],3:['yw']},side:{1:['a','c','b','h_wolf','h_boar','h_horse','h_tiger','drg','cv','sk','sj'],2:['xb','xc','xa','azu','bhu','xwu','zque','twn','h_yin','si','h_bear','h_snake']}};
+const CODE={main:{1:['s1','s2','zz','m','s3','s4'],2:['x0','x1','x2','x3','xw','xt','x4'],3:['yw']},side:{1:['a','c','b','h_wolf','h_boar','h_horse','h_tiger','drg','cv','sk','sj'],2:['xb','xc','xa','azu','bhu','xwu','zque','twn','h_yin','si','h_bear','h_snake','qyu']}};
 if(NO3)delete CODE.main[3];
 if(window.NO2){delete CODE.main[2];delete CODE.side[2]}
 const codeOf={};for(const c in CODE.main)CODE.main[c].forEach((id,i)=>codeOf[id]=c+String.fromCharCode(65+i));for(const c in CODE.side)CODE.side[c].forEach((id,i)=>codeOf[id]=`${c}之${i+1}`);
@@ -11,7 +11,7 @@ for(const id in codeOf)if(STAGES[id])STAGES[id].n=codeOf[id]+' '+STAGES[id].n;
 const DEV=false;
 if(!DEV)TABS.splice(TABS.findIndex(t=>t[0]=='arena'),1);
 /* 建議等級 */
-const TLVS={cv:5,sk:5,sj:5,s1:2,s2:4,zz:6,s3:7,s4:9,a:3,c:5,b:8,h_wolf:4,h_boar:4,h_horse:5,h_tiger:5,h_leo:6,h_bear:6,h_snake:8,x1:11,x2:12,x3:14,xw:14,x4:17,xb:12,xc:13,xa:16,drg:14,azu:14,bhu:15,xwu:16,zque:17,yw:18,twn:16,h_yin:13,si:14};
+const TLVS={cv:5,sk:5,sj:5,s1:2,s2:4,zz:6,s3:7,s4:9,a:3,c:5,b:8,h_wolf:4,h_boar:4,h_horse:5,h_tiger:5,h_leo:6,h_bear:6,h_snake:8,x1:11,x2:12,x3:14,xw:14,x4:17,xb:12,xc:13,xa:16,drg:14,azu:14,bhu:15,xwu:16,zque:17,yw:18,twn:16,h_yin:13,si:14,qyu:13};
 const TDEN={'t_':'一般山賊','t_gang':'擒賊先擒王','t_bolt':'落雷','t_raise':'死人復活','t_scat':'霧中失散','t_amb':'林間伏兵','t_fort':'火燒山寨'};
 const TSUB={lb:'kin',gy:'icv',zf:'lcv',zjg:'hvy',ty:'pike',gsy:'lbw',gaoy:'ce',jy:'sup',miz:'sup',qz:'icv',chend:'icv',sunq:'ce',dchan:'ge',xhb:'cbw',lyan:'sup'}, TALL=['lb','gy','zf','zjg','gsy','gaoy','jy','ty','qz','chend','miz','sunq','dchan','xhb','lyan'];
 const TGEAR=['凡品','良品','精品','名品','神武'];
@@ -26,8 +26,8 @@ const aRar=(id,lv,s)=>{const m=['lb','gy','zf'].includes(id)&&s=='w'?1:0,wa=s=='
 function aUnit(id){const lv=tt.lv,k=lv>=PROMO?TSUB[id]:homeC(id),cls=baseOf(k),eq=basic(cls,1);if(lv>=3)for(const s in SLOT){if(s=='t'||s=='f'&&lv<6)continue;const r=aRar(id,lv,s),n=Object.keys(KINDS).find(k=>k!='頭'&&KINDS[k].s==s&&KINDS[k].c.includes(cls));if(n)eq[s]=r?forge(n,r,Math.max(1,lv-1)):{k:n,r:0,l:Math.max(1,lv-1),ab:[0,0,0,0,0],e:{}}}
  const u=make(id,lv,0,{cls,sub:SUB[k]?k:undefined,eq,tal:autoTal(cls,lv),pt:planPt(cls,lv)}),ok=Object.keys(SP).filter(s=>usable(jobKey(u),s)&&SP[s].lv<=lv);
  /* 法術要花錢買：免費的都有，要買的照等級只買幾種，同一系只學最高級；先補血和混亂，再攻擊，最後才是增益 */
- const pay=[],fam=s=>s.replace(/\d+$/,''),OR=['sup','con','fire','atk','wat','def','roc'],rk=s=>{const i=OR.indexOf(fam(s));return i<0?9:i};for(const s of ok.filter(s=>SP[s].price>0).sort((a,b)=>rk(a)-rk(b)||SP[b].lv-SP[a].lv))if(!pay.some(x=>fam(x)==fam(s)))pay.push(s);
- u.sp=[...ok.filter(s=>!SP[s].price),...(SP&&['sch','ce','sup','ren'].includes(cls)?pay.slice(0,Math.round(lv*(cls=='ren'?.3:.5))):[])];
+ const pay=[],fam=s=>s.replace(/\d+$/,''),OR=['sup','con','fire','atk','wat','def','roc'],rk=s=>{const i=OR.indexOf(fam(s));return i<0?9:i};for(const s of ok.filter(s=>SP[s].price>0&&!SP[s].wx).sort((a,b)=>rk(a)-rk(b)||SP[b].lv-SP[a].lv))if(!pay.some(x=>fam(x)==fam(s)))pay.push(s);
+ u.sp=[...ok.filter(s=>!SP[s].price||SP[s].wx),...(SP&&['sch','ce','sup','ren'].includes(cls)?pay.slice(0,Math.round(lv*(cls=='ren'?.3:.5))):[])];
  u.art={};if(ARTS[cls]){u.art[cls]={};for(const a of['hit','swp'])if(ARTS[cls][a]&&artAuto(lv-1,a))u.art[cls][a]=artAuto(lv-1,a)}refit(u);u.hp=u.max;u.inj=0;return u}
 const aTxt=()=>{const l=tt.lv;return `全隊 Lv ${l}。裝備${l<3?'是一開始的基本款':l<6?'以灰色為主，武器和盔甲是綠色':l<9?'都是綠色，劉關張的武器是藍色':l<13?'的武器和盔甲是藍色，其他是綠色':l<17?'以藍色和綠色為主，劉關張的武器是紫色':'以藍色為主，劉關張的武器是紫色'}。法術、戰法和天賦照等級學好，帶少量的傷藥和藥品。`};
 const tSave=()=>{try{localStorage.setItem('liubei-test',JSON.stringify(tt))}catch{}};

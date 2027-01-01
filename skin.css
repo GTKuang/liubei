@@ -92,3 +92,5 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 #auto.on{background:#8a2a1c;color:#fff;border-color:#f0c65a}
 #tabs button,.strip.strip button{position:relative}.nbd{position:absolute;left:-6px;top:-7px;z-index:2;display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e0281c;color:#fff;border:2px solid #fff3dc;font:700 13px/1 "Noto Sans TC",sans-serif;font-style:normal;box-shadow:0 1px 3px #0008;box-sizing:border-box}.strip.strip .nbd{left:1px;top:1px}
 @media(max-width:600px){body[data-scene=battle] .tools{gap:6px;flex-wrap:nowrap;width:100%}body[data-scene=battle] .tools>button,body[data-scene=battle] .mnw>button{padding-inline:8px;font-size:15px;white-space:nowrap}body[data-scene=battle] .tools>button{flex:1 1 auto}}
+#rn{pointer-events:none}.rnd{animation:rnd .55s linear infinite}@keyframes rnd{to{transform:translate(-48px,144px)}}@media(prefers-reduced-motion:reduce){.rnd{animation:none}}
+#board.dry #land{filter:sepia(.6) saturate(1.35) hue-rotate(-8deg)}

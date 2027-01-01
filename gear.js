@@ -11,7 +11,8 @@ function eqNorm(){if(!P||TestReal)return;const f=i=>{if(i&&i.v==null){i.v=1;retu
 {const old=startStage;startStage=async function(id,t){eqNorm();return old(id,t)}}
 {const old=build;build=function(id,t){return old(id,t.map(u=>({...u,eq:Object.fromEntries(Object.entries(u.eq||{}).map(([g,i])=>[g,i&&{...i}]))})))}}
 const eqSync=(u,m)=>{for(const g in m.eq){const a=u.eq?.[g],b=m.eq[g];if(a&&b&&a.k==b.k&&a.r==b.r&&a.u==b.u&&a.v){b.v=a.v;b.x=a.x}}};
-const evU=u=>S&&!u.side&&!u.ch&&!u.guest&&!u.sheep&&u.eq;
+/* 木刀切磋的小兵打不完，不能拿來練裝備 */
+const evU=u=>S&&!ST()?.spar&&!u.side&&!u.ch&&!u.guest&&!u.sheep&&u.eq;
 function eqExp(u,g,n){const i=u.eq[g];if(!i||!i.v||i.v>=3||n<=0)return;i.x=(i.x||0)+n;if(i.x<evNeed(i))return;i.x-=evNeed(i);i.v++;if(i.v==3)i.x=0;refit(u);if(speed<50){pop(u,`${itN(i)} ${evStar(i)}`,'#ffe27a');say(`${u.name}的${itN(i)}練到 ${evStar(i)}，變強了`)}}
 {const old=strike;strike=async function(a,d,o={}){const r=await old(a,d,o);if(!o.gd&&evU(a))eqExp(a,'w',EVO.atk);return r}}
 {const old=cast;cast=async function(a,t,k){const art=k=='hit'||k=='swp',r=await old(a,t,k);if(!art&&evU(a))eqExp(a,'w',EVO.cast);return r}}

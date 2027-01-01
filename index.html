@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 .gpan{padding-top:10px}.gpan .pickb{margin:0}.gpan .pickb ul{max-height:none}.gpan>p{margin:0 0 8px}.gpan .isec section{border:0;padding:0}.gpan .sep{margin-top:0}.gpan .talr button{padding:6px 10px;min-height:0}.g2{display:grid;gap:14px 28px}.g2 .sep{margin-top:0}.gpan>.sep:first-child{margin-top:0}.gpan .pickb{margin-top:8px}
 @media(min-width:980px){.g2{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}body[data-scene=map] main{padding-bottom:6px}body[data-scene=map] .hubbox{padding-bottom:12px}.gen.gen{grid-template-columns:300px minmax(0,1fr)}body[data-scene=map] header{padding-block:6px}body[data-scene=map] header h1{font-size:26px}.gpan{max-height:max(300px,calc(100vh - var(--gt,360px)));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a4a40 #2a0a0a}#hubmain .acl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}#hubmain .acl li:nth-child(2){border-top:0}}
 @media(max-width:700px){.strip.strip{display:flex;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.strip.strip button{flex:0 0 74px;grid-template-columns:1fr;justify-items:center;text-align:center;gap:2px}.gen .slots{grid-template-columns:repeat(6,minmax(0,1fr))}.gen .slots .gi{width:36px;height:36px}.gen .ihead{grid-template-columns:64px minmax(0,1fr)}.gen .ihead svg{width:64px;height:64px}.gen .ihead h2{font-size:22px}.gen .ihead p{display:inline;margin-right:12px}.gen:not([data-t=eq]) .slots,.gen:not([data-t=eq]):not([data-t=tal]) .ga,.gen[data-t=eq] [data-h=allp],.gen[data-t=tal] [data-h=allb]{display:none}body[data-scene=map] header p{flex-basis:120px}body[data-scene=map] header{padding-block:6px}#map .purse{gap:4px 12px;font-size:15px}}</style>
-<link rel="stylesheet" href="web.css?v=01020030">
+<link rel="stylesheet" href="web.css?v=01020411">
 </head>
 <body>
 <style>
@@ -228,6 +228,7 @@ body:not([data-scene=battle]) .inb,body[data-scene=battle] .inm,body:not([data-s
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>法術怎麼學</b><small>在城裡的商店買，永久學會</small></summary><div class="gb"><p>劉備和策士一開始會火計和治療，其他法術在城裡的商店買，買了就永久學會。</p><p>滅火是例外，每種兵種都能學，智力門檻也低。撲滅範圍內的火，潑過水的格子 2 回合內燒不起來，也可以搶在火燒過來之前先潑。</p><p>擾敵：混亂讓敵軍下一回合不能行動；偽報讓他下一回合亂打附近的部隊，七成五會打自己人；遲滯減移動力；封計讓他用不出戰術和法術。</p><p>增益：鼓舞加攻擊、堅陣加防禦、銳氣加暴擊、疾行加移動力。清心可以解除異常狀態。</p><p>治療和增益只對我軍有效，範圍裡有敵軍也不會補到。敵軍的傷兵跟我們一樣，每回合開始會自然歸隊一些，畫面上寫「歸隊」。</p><p class="gtags"><button data-gt="法術">法術</button><button data-gt="商店">商店</button></p></div></details>
 <details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>法術一覽</b><small>MP、門檻和效果</small></summary><div class="gb"><table class="gt"><tbody id="spl"></tbody></table><p class="gtags"><button data-gt="法術">法術</button><button data-gt="MP">MP</button><button data-gt="治療">治療</button><button data-gt="增益">增益</button></p></div></details>
 <details class="gde" data-c="地形"><summary><span class="gc">地形</span><b>地形一覽</b><small>減傷和移動消耗</small></summary><div class="gb"><table><thead><tr><th>地形</th><th>減傷</th><th>騎兵</th><th>步弓</th><th>策士類</th><th>投石車</th></tr></thead><tbody id="terr"></tbody></table><p>減傷：站在上面受到的物理傷害減少，法術不減。著火時沒有減傷，也不能回復傷兵。</p><p class="gtags"><button data-gt="移動">移動</button><button data-gt="防禦">防禦</button></p></div></details>
+<details class="gde" data-c="戰術"><summary><span class="gc">戰術</span><b>喚風和祈雨</b><small>改變天氣的法術</small></summary><div class="gb"><p>只有策士能用，打過關卡才學得到，第一個學的人免費，之後在商店的「法術」學。每場各能用 2 次。</p><p><b>喚風</b>：打贏張角以後學得到。自己選風向，馬上變成強風，維持 2 回合。火會順著風燒得很快，逆風就燒不過去。</p><p><b>祈雨</b>：第二章的琅邪學得到。下雨 3 回合，敵我都一樣：場上的火全部熄滅，火計和火箭不能用；弓兵的物理攻擊少四分之一；騎兵移動少 1 格；落雷的傷害多三成；到處都是水，水計不用站在水邊也能放。</p></div></details>
 <details class="gde" data-c="地形"><summary><span class="gc">地形</span><b>燒村和滅火</b><small>村莊著火，三回合內要救</small></summary><div class="gb"><p>「平原救民」的賊兵，頭上有火把的會跑到村莊旁邊放火。村莊下面有三格，著火以後每回合少一格，燒光就沒了。</p><p>滅火和水計可以撲滅。滅火每種兵種都能學，一級 80 金，打中的是前後左右五格。</p><p>潑過水的村莊，2 回合內點不著。知道賊兵要去哪一座，可以搶先潑水。</p><p>用步兵卡位、叫陣，或讓他混亂，他就點不了火。</p><p class="gtags"><button data-gt="混亂">混亂</button><button data-gt="步兵">步兵</button></p></div></details>
 <details class="gde" data-c="地形"><summary><span class="gc">地形</span><b>被神射手瞄準</b><small>準星是紅的，就要躲</small></summary><div class="gb"><p>「山中神射」的夏侯博站在高臺上，每回合瞄準一個沒有遮蔽的人，下一回合射出重箭。</p><p>紅色準星：會中箭。綠色準星：已經安全。躲進樹林、山地，或是離開他的射程，就會變綠。</p><p>藍色準星：身旁有步兵會舉盾擋箭，傷害少一半多。步兵自己被瞄準也一樣。</p><p>有人衝到他 2 格以內，或是讓他混亂，他就不能這樣射。</p><p class="gtags"><button data-gt="步兵">步兵</button><button data-gt="混亂">混亂</button></p></div></details>
 <details class="gde" data-c="地形"><summary><span class="gc">地形</span><b>追趕</b><small>在獵物逃走之前打倒牠</small></summary><div class="gb"><p>「草原追馬」要追趕。馬王每回合沿著虛線往出口跑，跑到箭頭那一格就追丟了，畫面上方會寫還剩幾格。</p><p>牠跑兩回合會停下來喘氣，那回合只走 1 格。</p><p>站在路上可以擋住牠，被堵死時牠會咬人。叫陣會讓牠停下來跟你打，混亂讓牠不能動，遲滯讓牠每回合少跑 2 格。</p><p>「追野豬王」沒有固定的路線。虛線是牠聽得到的範圍，有人在裡面行動，牠就會受驚竄走，要想辦法圍住牠。</p><p>追丟了委託還在，可以再試一次。</p><p class="gtags"><button data-gt="狩獵">狩獵</button><button data-gt="移動">移動</button><button data-gt="混亂">混亂</button></p></div></details>
@@ -278,70 +279,70 @@ body:not([data-scene=battle]) .inb,body[data-scene=battle] .inm,body:not([data-s
   <svg id="face" viewBox="0 0 48 48"></svg><div id="say"><h2 id="who"></h2><p id="line"></p><div class="row" id="btns"></div></div>
 </div></div>
 
-<link rel="stylesheet" href="skin.css?v=01020030">
+<link rel="stylesheet" href="skin.css?v=01020411">
 <script>window.NO3=1;window.NO2=1</script>
-<script src="data.js?v=01020030"></script>
-<script src="data2.js?v=01020030"></script>
-<script src="rules.js?v=01020030"></script>
-<script src="items.js?v=01020030"></script>
-<script src="chapter1.js?v=01020030"></script>
-<script src="treasure.js?v=01020030"></script>
-<script src="hunt.js?v=01020030"></script>
-<script src="heroes.js?v=01020030"></script>
-<script src="heroes2.js?v=01020030"></script>
-<script src="heroes3.js?v=01020030"></script>
-<script src="jobs.js?v=01020030"></script>
-<script src="terrain.js?v=01020030"></script>
-<script src="art.js?v=01020030"></script>
-<script src="core.js?v=01020030"></script>
-<script src="promo.js?v=01020030"></script>
-<script src="talents.js?v=01020030"></script>
-<script src="sea.js?v=01020030"></script>
-<script src="fields.js?v=01020030"></script>
-<script src="world.js?v=01020030"></script>
-<script src="worldart.js?v=01020030"></script>
-<script src="chapter2.js?v=01020030"></script>
-<script src="talk.js?v=01020030"></script>
-<script src="ui.js?v=01020030"></script>
-<script src="arena.js?v=01020030"></script>
-<script src="intro.js?v=01020030"></script>
-<script src="config.js?v=01020030"></script>
-<script>window.LB_VER="版本 01020030"</script>
-<script src="webapi.js?v=01020030"></script>
-<script src="cloud.js?v=01020030"></script>
-<script src="special.js?v=01020030"></script>
-<script src="sheep.js?v=01020030"></script>
-<script src="plots.js?v=01020030"></script>
-<script src="kit.js?v=01020030"></script>
-<script src="dot.js?v=01020030"></script>
-<script src="boss.js?v=01020030"></script>
-<script src="azure.js?v=01020030"></script>
-<script src="gods.js?v=01020030"></script>
-<script src="zoom.js?v=01020030"></script>
-<script src="loot.js?v=01020030"></script>
-<script src="hub.js?v=01020030"></script>
-<script src="scatter.js?v=01020030"></script>
-<script src="ambush.js?v=01020030"></script>
-<script src="twist.js?v=01020030"></script>
-<script src="sound.js?v=01020030"></script>
-<script src="jobtree.js?v=01020030"></script><script src="guide.js?v=01020030"></script>
-<script src="twin.js?v=01020030"></script>
-<script src="rework.js?v=01020030"></script>
-<script src="tank.js?v=01020030"></script>
-<script src="relic.js?v=01020030"></script><script src="cars.js?v=01020030"></script>
-<script src="geji.js?v=01020030"></script><script src="brief.js?v=01020030"></script><script src="deploy.js?v=01020030"></script><script src="mptea.js?v=01020030"></script><script src="arts.js?v=01020030"></script><script src="crit.js?v=01020030"></script><script src="gear.js?v=01020030"></script>
-<script src="duo.js?v=01020030"></script>
-<script src="tease.js?v=01020030"></script><script src="vet.js?v=01020030"></script>
-<script src="unseen.js?v=01020030"></script><script src="quest.js?v=01020030"></script><script src="spar.js?v=01020030"></script><script src="record.js?v=01020030"></script><script src="bigmap.js?v=01020030"></script><script src="s1call.js?v=01020030"></script><script src="convoy.js?v=01020030"></script><script src="seek.js?v=01020030"></script><script src="burn.js?v=01020030"></script><script src="fort.js?v=01020030"></script>
-<script src="test.js?v=01020030"></script>
-<script src="cursor.js?v=01020030"></script><script src="danger.js?v=01020030"></script><script src="keys.js?v=01020030"></script>
-<script src="boar.js?v=01020030"></script>
-<script src="resume.js?v=01020030"></script>
-<script src="solo.js?v=01020030"></script><script src="guard.js?v=01020030"></script><script src="limit.js?v=01020030"></script><script src="undo.js?v=01020030"></script>
-<script src="auto.js?v=01020030"></script><script src="home.js?v=01020030"></script><script src="charge.js?v=01020030"></script><script src="version.js?v=01020030"></script><script src="skin.js?v=01020030"></script>
-<script src="acct.js?v=01020030"></script>
-<script src="board.js?v=01020030"></script>
-<script src="stats.js?v=01020030"></script>
+<script src="data.js?v=01020411"></script>
+<script src="data2.js?v=01020411"></script>
+<script src="rules.js?v=01020411"></script>
+<script src="items.js?v=01020411"></script>
+<script src="chapter1.js?v=01020411"></script>
+<script src="treasure.js?v=01020411"></script>
+<script src="hunt.js?v=01020411"></script>
+<script src="heroes.js?v=01020411"></script>
+<script src="heroes2.js?v=01020411"></script>
+<script src="heroes3.js?v=01020411"></script>
+<script src="jobs.js?v=01020411"></script>
+<script src="terrain.js?v=01020411"></script>
+<script src="art.js?v=01020411"></script>
+<script src="core.js?v=01020411"></script>
+<script src="promo.js?v=01020411"></script>
+<script src="talents.js?v=01020411"></script>
+<script src="sea.js?v=01020411"></script>
+<script src="fields.js?v=01020411"></script>
+<script src="world.js?v=01020411"></script>
+<script src="worldart.js?v=01020411"></script>
+<script src="chapter2.js?v=01020411"></script>
+<script src="talk.js?v=01020411"></script>
+<script src="ui.js?v=01020411"></script>
+<script src="arena.js?v=01020411"></script>
+<script src="intro.js?v=01020411"></script>
+<script src="config.js?v=01020411"></script>
+<script>window.LB_VER="版本 01020411"</script>
+<script src="webapi.js?v=01020411"></script>
+<script src="cloud.js?v=01020411"></script>
+<script src="special.js?v=01020411"></script>
+<script src="sheep.js?v=01020411"></script>
+<script src="plots.js?v=01020411"></script>
+<script src="kit.js?v=01020411"></script>
+<script src="dot.js?v=01020411"></script>
+<script src="boss.js?v=01020411"></script>
+<script src="azure.js?v=01020411"></script>
+<script src="gods.js?v=01020411"></script>
+<script src="zoom.js?v=01020411"></script>
+<script src="loot.js?v=01020411"></script>
+<script src="hub.js?v=01020411"></script>
+<script src="scatter.js?v=01020411"></script>
+<script src="ambush.js?v=01020411"></script>
+<script src="twist.js?v=01020411"></script>
+<script src="sound.js?v=01020411"></script>
+<script src="jobtree.js?v=01020411"></script><script src="guide.js?v=01020411"></script>
+<script src="twin.js?v=01020411"></script>
+<script src="rework.js?v=01020411"></script>
+<script src="tank.js?v=01020411"></script>
+<script src="relic.js?v=01020411"></script><script src="cars.js?v=01020411"></script>
+<script src="geji.js?v=01020411"></script><script src="brief.js?v=01020411"></script><script src="deploy.js?v=01020411"></script><script src="mptea.js?v=01020411"></script><script src="arts.js?v=01020411"></script><script src="crit.js?v=01020411"></script><script src="gear.js?v=01020411"></script>
+<script src="duo.js?v=01020411"></script>
+<script src="tease.js?v=01020411"></script><script src="vet.js?v=01020411"></script>
+<script src="unseen.js?v=01020411"></script><script src="quest.js?v=01020411"></script><script src="spar.js?v=01020411"></script><script src="record.js?v=01020411"></script><script src="bigmap.js?v=01020411"></script><script src="s1call.js?v=01020411"></script><script src="convoy.js?v=01020411"></script><script src="seek.js?v=01020411"></script><script src="burn.js?v=01020411"></script><script src="fort.js?v=01020411"></script><script src="sky.js?v=01020411"></script><script src="pray.js?v=01020411"></script>
+<script src="test.js?v=01020411"></script>
+<script src="cursor.js?v=01020411"></script><script src="danger.js?v=01020411"></script><script src="keys.js?v=01020411"></script>
+<script src="boar.js?v=01020411"></script>
+<script src="resume.js?v=01020411"></script>
+<script src="solo.js?v=01020411"></script><script src="guard.js?v=01020411"></script><script src="limit.js?v=01020411"></script><script src="undo.js?v=01020411"></script>
+<script src="auto.js?v=01020411"></script><script src="home.js?v=01020411"></script><script src="charge.js?v=01020411"></script><script src="version.js?v=01020411"></script><script src="skin.js?v=01020411"></script>
+<script src="acct.js?v=01020411"></script>
+<script src="board.js?v=01020411"></script>
+<script src="stats.js?v=01020411"></script>
 <script data-goatcounter="https://gtkuang.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

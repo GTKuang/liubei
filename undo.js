@@ -11,7 +11,7 @@ function unSeed(u,kind,t){if(!S||!u||speed>=50||S.phase!='player')return;S.rk??=
 {const a=commit;commit=function(){unSeed(sel,spell||'atk',aim);return a()};const b=tacGo;tacGo=function(){unSeed(sel,tac,aim);return b()};const c=artDo;artDo=function(){unSeed(sel,'art'+art,artAim);return c()};const d=useItm;useItm=function(){unSeed(sel,'itm'+itm,aim);return d()}}
 $('act').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.a;if(!busy&&['yes','dgo','hide','wait'].includes(k))unSeed(sel,k)},true);
 /* 戰況有沒有變：只看會影響勝負的東西，戰報和提示不算 */
-const unSig=()=>JSON.stringify([S.units.map(u=>[u.id,u.x,u.y,u.hp,u.inj,u.mp,u.acted,u.mv1,u.at1,u.re,u.dbl,u.conf,u.slow,u.seal,u.psn,u.mix,u.mad,u.clk,u.gd,u.shout,u.bf,u.kit,u.chn]),S.map,S.fire,S.ohp,S.vill,S.chest,S.beans,S.food,S.ev.brt]);
+const unSig=()=>JSON.stringify([S.units.map(u=>[u.id,u.x,u.y,u.hp,u.inj,u.mp,u.acted,u.mv1,u.at1,u.re,u.dbl,u.conf,u.slow,u.seal,u.psn,u.mix,u.mad,u.clk,u.gd,u.shout,u.bf,u.kit,u.chn]),S.map,S.fire,S.ohp,S.vill,S.chest,S.beans,S.food,S.ev.brt,S.wind,S.rain,S.wxn]);
 const unStill=()=>S&&P&&!S.dl&&scene=='battle'&&speed<50&&S.phase=='player'&&!busy&&!moving&&!from&&!aim&&(mode=='idle'||mode=='sel');
 function unMark(){if(!unStill())return;S.rk??=Math.floor(Math.random()*2e9);const g=unSig(),id=S.rk+'|'+S.turn+'|'+(S.ev.dln||0);if(unCur&&unCur.id!=id)unCur=unPrev=null;
  if(unCur&&unCur.sig==g)return;if(unCur)unPrev=unCur;unCur={id,sig:g,S:JSON.stringify(S),P:JSON.stringify(P)}}

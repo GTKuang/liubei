@@ -30,7 +30,7 @@ function boltMark(){const B=ST().bolt,z=get(B.by);S.bolt=[];if(!z||z.hp<=0||z.co
 function boltArt(x,y){const g=document.createElementNS('http://www.w3.org/2000/svg','g'),X=x*C+24,Y=y*C+40;g.innerHTML=`<path d="M${X+10} ${Math.max(-20,Y-230)}l-22 84 18-6-20 70 16-5-6 ${Y>230?77:77}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" opacity=".55"/><path d="M${X+10} ${Math.max(-20,Y-230)}l-22 84 18-6-20 70 16-5-6 77" fill="none" stroke="#ffe85a" stroke-width="3.500" stroke-linejoin="round"/><ellipse cx="${X}" cy="${Y}" rx="24" ry="9" fill="#fff6b0" opacity=".8"/>`;$('fx').append(g);g.animate([{opacity:0},{opacity:1,offset:.12},{opacity:.3,offset:.3},{opacity:1,offset:.45},{opacity:0}],{duration:620/speed}).onfinish=()=>g.remove()}
 async function boltFall(){const l=S.bolt||[];S.bolt=[];if(!l.length)return;const hit=live().filter(u=>u.id!=ST().bolt.by&&l.some(([x,y])=>x==u.x&&y==u.y));
  if(speed<50){drawHL();const c=hit[0]||{x:l[0][0],y:l[0][1]};focusOn(c.x,c.y);l.forEach(([x,y],i)=>setTimeout(()=>S&&boltArt(x,y),i%5*50/speed));window.Snd?.fx('fire');await sleep(420)}
- for(const u of hit){const q=u.hp,s=hurt(u,u.max*ST().bolt.dmg,.15);pop(u,q-u.hp,'#ffe85a');say(`${u.name} 被雷劈中，${s}`);S.ev['bolt'+u.side]=(S.ev['bolt'+u.side]||0)+1;if(u.hp<=0)say(`${u.name} ${gone(u)}`)}
+ for(const u of hit){const q=u.hp,s=hurt(u,u.max*ST().bolt.dmg*(raining()?SKY.bolt:1),.15);pop(u,q-u.hp,'#ffe85a');say(`${u.name} 被雷劈中，${s}`);S.ev['bolt'+u.side]=(S.ev['bolt'+u.side]||0)+1;if(u.hp<=0)say(`${u.name} ${gone(u)}`)}
  if(!hit.length)say('落雷劈在空地上');if(speed<50){drawUnits();await sleep(350)}}
 
 /* ----- 三、溫酒斬華雄：酒涼之前讓關羽斬了華雄 ----- */

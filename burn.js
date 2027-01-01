@@ -3,7 +3,7 @@
  帶火把的賊兵（ars）走到村莊旁邊就點火。村莊有 BN.hp 格，著火以後每回合少一格，所以有三個我軍回合可以救。
  滅火和水計都能撲滅；潑過水的村莊 2 回合內點不著，也可以搶先潑。燒光的村莊就沒了。
  出戰前沒有人會滅火，簡雍會提醒，當場就能學 */
-const VBN={hp:3}, bnOn=()=>!!(S&&ST()?.burn), bnV=()=>S.vill.filter(v=>v.vh!=null), bnLive=()=>bnV().filter(v=>v.vh>0), bnFire=v=>v.vh>0&&burning(v.x,v.y);
+const cnN=n=>'零一二三四五六七八九'[n], VBN={hp:3}, bnOn=()=>!!(S&&ST()?.burn), bnV=()=>S.vill.filter(v=>v.vh!=null), bnLive=()=>bnV().filter(v=>v.vh>0), bnFire=v=>v.vh>0&&burning(v.x,v.y);
 Object.assign(STAGES.c,{burn:1,max:16,goal:'擊退所有敵人，別讓村莊被燒光',dx:[1.35,1.2,1.1],
  desc:'管亥帶人四處劫村，搶不到東西就放火。賊兵走到村莊旁邊就會點火，火燒上三回合，村莊就沒了。救下 2 座，牽招會來投效；4 座全救下，能得到一卷圖紙。過了虎牢關就錯過了。\n帶幾個會「滅火」的人去，每種兵種都能學。',
  foe:[['gh',14,3,{dl:1,hold:5}],['sj',1,3,{ars:1,hold:1}],['pyz',14,1,{ars:1,hold:2}],['xh',14,7,{ars:1,hold:3}],['hzh',13,4,{hold:2}],['zmc',7,2,{hold:3}],['bc',13,9,{hold:3,opt:6}],['yz',14,5,{hold:4,opt:7}],['gs',11,2,{hold:3,opt:8}]],
@@ -24,7 +24,7 @@ async function bnGo(u){const ts=bnLive().filter(v=>!burning(v.x,v.y)&&!damp(v.x,
    if(v.vh>0){if(speed<50){pop({x:v.x,y:v.y,hp:1},`還能撐 ${v.vh} 回合`,'#ffb04a')}say(`村莊還在燒，只能再撐 ${v.vh} 回合`);continue}
    f.t=1;v.s=2;say('一座村莊燒光了');if(speed<50){focusOn(v.x,v.y);pop({x:v.x,y:v.y,hp:1},'燒光了','#ff6a5a');window.Snd?.fx('crit');await sleep(700);if(!S.ev.bnL){S.ev.bnL=1;await talk(who('lb'),'劉備','……來晚了。\n別停下來！其他村子還有人在等我們！')}}}
   if(speed<50)drawOb()}}
-{const old=check;check=async function(){if(bnOn()&&S.phase!='over'&&S.phase!='story'&&hero().hp>0&&bnV().length&&!bnLive().length){await over(false,'四座村莊全部燒成了灰。');return true}return old()}}
+{const old=check;check=async function(){if(bnOn()&&!ST().pray&&S.phase!='over'&&S.phase!='story'&&hero().hp>0&&bnV().length&&!bnLive().length){await over(false,`${cnN(bnV().length)}座村莊全部燒成了灰。`);return true}return old()}}
 /* 結算：還在的村莊都算救下來 */
 {const old=over;over=function(w,...z){if(w&&bnOn())for(const v of bnV())v.s=v.vh>0?1:2;return old(w,...z)}}
 /* 畫面：村莊的三格、火把、燒光的樣子 */
@@ -33,6 +33,6 @@ async function bnGo(u){const ts=bnLive().filter(v=>!burning(v.x,v.y)&&!damp(v.x,
 {const old=drawAct;drawAct=function(){old();if(bnOn()&&$('turn'))$('turn').textContent+=`　村莊 ${bnLive().length} / ${bnV().length}`}}
 /* 出戰前：沒有人會滅火就提醒，當場可以學 */
 const bnHas=u=>u.sp.some(k=>SP[k]?.el=='out'), bnCan=u=>!bnHas(u)&&usable(jobKey(u),'out1')&&u.ab[3]>=SP.out1.ab&&u.lv>=SP.out1.lv;
-{const old=startStage;startStage=async function(id,t){if(STAGES[id].burn&&P&&speed<50&&!t.some(bnHas)){const pr=SP.out1.price;let n=0;for(;;){const l=t.filter(bnCan).sort((a,b)=>!!K(b).sp-!!K(a).sp||b.ab[3]-a.ab[3]).slice(0,3),ok=P.gold>=pr;if(n&&(!l.length||!ok))break;
-   const i=await talk(who('jy'),'簡雍',n?`好，現在有 ${n} 個人會滅火。村莊有四座，要不要再多教一個人？\n（現有 ${P.gold} 金）`:`主公，那些賊兵會放火燒村，可是這次出戰的人，沒有一個會「滅火」！\n村子一著火，三回合就燒光了。${ok?'要不要先教幾個人？':`學滅火要 ${pr} 金，我們的錢不夠。`}`,[...(ok?l.map(u=>`${u.name}學滅火（${pr} 金）`):[]),n?'夠了，出發':'不學，直接出發']);if(!ok||i>=l.length)break;l[i].sp.push('out1');P.gold-=pr;n++}
+{const old=startStage;startStage=async function(id,t){if(STAGES[id].burn&&P&&speed<50&&!t.some(bnHas)){const pr=SP.out1.price,vc=cnN(STAGES[id].map.join('').split('v').length-1);let n=0;for(;;){const l=t.filter(bnCan).sort((a,b)=>!!K(b).sp-!!K(a).sp||b.ab[3]-a.ab[3]).slice(0,3),ok=P.gold>=pr;if(n&&(!l.length||!ok))break;
+   const i=await talk(who('jy'),'簡雍',n?`好，現在有 ${n} 個人會滅火。村莊有${vc}座，要不要再多教一個人？\n（現有 ${P.gold} 金）`:`主公，那些賊兵會放火燒村，可是這次出戰的人，沒有一個會「滅火」！\n村子一著火，三回合就燒光了。${ok?'要不要先教幾個人？':`學滅火要 ${pr} 金，我們的錢不夠。`}`,[...(ok?l.map(u=>`${u.name}學滅火（${pr} 金）`):[]),n?'夠了，出發':'不學，直接出發']);if(!ok||i>=l.length)break;l[i].sp.push('out1');P.gold-=pr;n++}
    if(n&&!TestReal)save()}return old(id,t)}}
