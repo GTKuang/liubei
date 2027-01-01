@@ -22,3 +22,6 @@ const dpTap=(x,y)=>{const u=unitAt(x,y),me=u&&dpMine().includes(u),cell=dpCells(
 {const old=drawAct;drawAct=function(){old();if(!dpOn())return;$('phase').textContent='排兵布陣';$('end').disabled=true;
  $('act').innerHTML=`<p><b>排兵布陣</b>：${dpSel?`要把 <b class="got">${dpSel.name}</b>（${jobN(dpSel)}）放在哪裡？點藍格，或點另一位武將交換。`:'點一位武將，再點他要站的藍格。排好了就開始。'}</p><div class="cmd2">${btn('dpgo','開始戰鬥',0,'main')}${btn('dpauto','電腦排')}${dpSel?btn('back','取消',0,'quiet'):''}</div><p class="dim">電腦排：步兵在前，騎兵、弓兵在中間，劉備和法師在後面。</p>`}}
 $('act').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.a;if(!dpOn()||!k)return;if(k=='dpauto'){dpAuto();dpSel=null;draw()}if(k=='dpgo'&&Date.now()-dpT>900)dpDone?.()});
+/* 還在排陣就不想打了：直接回選人畫面，不算敗仗，什麼都不扣 */
+function dpQuit(){const id=S.stage,p0=S.p0;if(p0)Object.assign(P,p0);dpDone=null;dpSel=null;S=null;sel=reach=aim=null;mode='idle';busy=moving=false;els.forEach(e=>e.remove());els.clear();if(TestReal)return testBack();goId=id;tab='go';pick=new Set([...pick].filter(mate));show('map');save();scrollTo(0,0)}
+{const b=$('quit'),old=b.onclick;b.onclick=async(...z)=>{if(!dpOn())return old.apply(b,z);if(busy||!$('talk').hidden)return;const i=await talk(who('jy'),'不打了？','還沒開打，不算輸，兵力和物品都不會少。',['繼續排陣','回選人畫面']);if(i==1&&dpOn())dpQuit()}}

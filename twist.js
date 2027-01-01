@@ -27,4 +27,4 @@ const TWGO={
  amb(s){const b=s.foe[0],n=twNames([b[0]],12),dec=n.splice(0,2),big=s.big?1:0,A=STAGES.xw;s.map=[...A.map];s.us=A.us.slice(0,s.cap);s.foe=[[b[0],2,5,{...b[3],hold:9,post:'stay'}],[dec[0],10,4,{hold:3,hpx:.65}],[dec[1],10,6,{hold:3,hpx:.65}]];delete s.def;delete s.gate;s.field='林間小路';s.max=20;const o=[-3,1,4],q=[-2,2,-5];
   s.amb={who:n[0],say:'等你們好久了！弟兄們，上！',tip:'兩旁的樹林裡殺出伏兵！',pool:SEA.huang,log:0,gold:300,dl:-1,hp:.6,rear:4,n:o.slice(0,2+big).map((d,i)=>[n[i],d,{}]),s:q.slice(0,2+big).map((d,i)=>[n[i+3],d,{}]),front:[],back:big?[[n[7],23,5,{}]]:[]}}};
 {const old=denStage;denStage=function(id){const b=P.dens[id];if(b.tw===undefined)b.tw=twPick(b,Math.random);const s=old(id),k=b.tw;if(!k)return s;const base=s.desc.split('\n')[0];TWGO[k](s);
- const on=s[{gang:'gang',bolt:'bolt',raise:'raise',scat:'scatter',amb:'amb'}[k]];if(!on)return s;s.tw=k;s.desc=base+'\n'+TWIST[k].say;if(k=='amb'||k=='scat'){TIPS['d_'+id]='';s.pre=[]}return s}}
+ const on=s[{gang:'gang',bolt:'bolt',raise:'raise',scat:'scatter',amb:'amb',fort:'fort'}[k]];if(!on)return s;s.tw=k;s.desc=base+'\n'+TWIST[k].say;if(k=='amb'||k=='scat'){TIPS['d_'+id]='';s.pre=[]}return s}}

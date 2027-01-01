@@ -23,22 +23,22 @@ const OBK={X:{hp:420,to:'F',wood:1},W:{hp:450,to:'u',ram:1},x:{hp:100,to:'p',woo
 const cell=(x,y)=>MAP?.[y]?.[x], obAt=(x,y)=>{const k=cell(x,y),o=OBK[k];return o?{x,y,k,ob:1,max:o.hp,hp:(S.ohp??={})[key(x,y)]??o.hp,name:T[k].n}:null};
 /* 城樓只能從城內上下，跟城外不能近戰；隔著牆、門、拒馬、高山打不到 */
 const lift=(A,B)=>(A=='L')!=(B=='L')&&!'cLO'.includes(A=='L'?B:A), canStep=(x,y,X,Y)=>!lift(cell(x,y),cell(X,Y));
-const meleeOk=(p,d)=>{if(p.fig)return true;if(lift(cell(p.x,p.y),cell(d.x,d.y)))return false;if((p.x==d.x||p.y==d.y)&&dist(p,d)==2){const m=cell((p.x+d.x)/2,(p.y+d.y)/2);if('WXMxR'.includes(m))return false}return true};
+const meleeOk=(p,d)=>{if(p.fig)return true;if(lift(cell(p.x,p.y),cell(d.x,d.y)))return false;if((p.x==d.x||p.y==d.y)&&dist(p,d)==2){const m=cell((p.x+d.x)/2,(p.y+d.y)/2);if('WXMxRJN'.includes(m))return false}return true};
 const highP=p=>!p.fig&&'mL'.includes(cell(p.x,p.y)||'-');
 const covTxt=c=>c>0?`物理傷害減 ${Math.round(c*100)}%`:`物理傷害加 ${Math.round(-c*100)}%`;
 function setCell(x,y,c){MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);if(speed<50)$('land').innerHTML=terrain()}
 /* ----- 打城門、城牆、拒馬 ----- */
 /* 法壇固定兩下就倒，誰打都一樣 */
-const obDmg=(u,k)=>k=='Y'?60:k=='f'&&!u.side?0:OBK[k].ram&&u.sub!='ram'?0:Math.round(pAtk(u)*facP(u)*(u.sub=='ram'?1.5:u.sub=='treb'?.7:u.cls=='car'?.5:K(u).sp&&u.cls!='ren'?.2:.33));
+const obDmg=(u,k)=>k=='Q'?0:k=='Y'?60:k=='f'&&!u.side?0:OBK[k].ram&&u.sub!='ram'?0:Math.round(pAtk(u)*facP(u)*(u.sub=='ram'?1.5:u.sub=='treb'?.7:u.cls=='car'?.5:K(u).sp&&u.cls!='ren'?.2:.33));
 const obsOf=(u,p=u)=>{const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const b=OBK[cell(x,y)]&&can(u,{x,y},p)?obAt(x,y):null;if(b&&obDmg(u,b.k))o.push(b)}return o};
 function harm(o,n,by){const b=obAt(o.x,o.y);if(!b)return;const h=b.hp-Math.max(1,Math.round(n));pop({x:o.x,y:o.y},Math.min(b.hp,Math.round(n)),'#ffe0b0');if(h>0){S.ohp[key(o.x,o.y)]=h;say(`${by} ${b.name}，耐久剩 ${h}`)}
- else{delete S.ohp[key(o.x,o.y)];setCell(o.x,o.y,OBK[b.k].to);if(b.k=='Y'){const n=altars();say(n?`${by} 法壇，法壇倒了！還剩 ${n} 座，復活的人剩 ${n*25}%`:`${by} 法壇，最後一座法壇倒了，妖術破了！`)}else say(b.k=='f'?`${by} 柵欄，柵欄破了一個洞！`:b.k=='x'?`${by} 拒馬，拒馬拆掉了`:b.k=='X'?`${by} 城門，城門破了！`:`${by} 城牆，牆上破了一個洞！`);pop({x:o.x,y:o.y},b.k=='x'?'拆掉':b.k=='f'?'柵欄破了！':b.k=='Y'?'法壇倒了！':'破了！','#ffcf4a')}if(speed<50)drawOb()}
+ else{delete S.ohp[key(o.x,o.y)];setCell(o.x,o.y,OBK[b.k].to);if(b.k=='Y'){const n=altars();say(n?`${by} 法壇，法壇倒了！還剩 ${n} 座，復活的人剩 ${n*25}%`:`${by} 法壇，最後一座法壇倒了，妖術破了！`)}else say(b.k=='f'?`${by} 柵欄，柵欄破了一個洞！`:b.k=='x'?`${by} 拒馬，拒馬拆掉了`:b.k=='N'?`${by} 寨門，寨門破了！`:b.k=='X'?`${by} 城門，城門破了！`:`${by} 城牆，牆上破了一個洞！`);pop({x:o.x,y:o.y},b.k=='x'?'拆掉':b.k=='f'?'柵欄破了！':b.k=='Y'?'法壇倒了！':'破了！','#ffcf4a')}if(speed<50)drawOb()}
 async function hitOb(u,o){o=obAt(o.x,o.y);if(!o)return;if(speed<50)turnTo(u,o.x);const g=els.get(u.id)?.querySelector('.body');if(g&&speed<50)g.animate([{transform:'none'},{transform:`translate(${Math.sign(o.x-u.x)*12}px,${Math.sign(o.y-u.y)*12}px)`},{transform:'none'}],{duration:300/speed});await sleep(200);harm(o,obDmg(u,o.k)*vary(),`${u.name} 攻擊`);gain(u,{lv:u.lv},false);await sleep(450)}
 /* 木橋燒斷：上面的人被沖到最近的岸上 */
 function collapse(x,y){setCell(x,y,'r');say('木橋燒斷了！');pop({x,y},'橋斷了','#ffb04a');const u=unitAt(x,y);if(!u)return;let b=null;for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++)if(at(X,Y).c&&!'Lb'.includes(cell(X,Y))&&!unitAt(X,Y)&&!burning(X,Y)){const d=Math.abs(X-x)+Math.abs(Y-y);if(!b||d<b[0])b=[d,X,Y]}if(b){u.x=b[1];u.y=b[2]}const s=hurt(u,u.max*.12,.3);say(`${u.name} 落水，${s}`)}
 /* 電腦：路被城門擋死時，回傳要打的城門 */
-function obGoal(u,foes){if(ST().flock)return u.side?fenceGoal(u):null;if(u.side==ST().def||!MAP.some(r=>/[Xx]/.test(r)))return null;const R=field(u,u);if(foes.some(f=>[...DIR,[0,0]].some(([a,b])=>R.has(key(f.x+a,f.y+b))&&canStep(f.x,f.y,f.x+a,f.y+b))))return null;
- const l=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((cell(x,y)=='X'||u.sub=='ram'&&cell(x,y)=='W'&&dist(u,{x,y})<3)&&DIR.some(([a,b])=>R.has(key(x+a,y+b))))l.push({x,y});return l.sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
+function obGoal(u,foes){if(ST().flock)return u.side?fenceGoal(u):null;if(u.side==ST().def||!MAP.some(r=>/[XxN]/.test(r)))return null;const R=field(u,u);if(foes.some(f=>[...DIR,[0,0]].some(([a,b])=>R.has(key(f.x+a,f.y+b))&&canStep(f.x,f.y,f.x+a,f.y+b))))return null;
+ const l=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((cell(x,y)=='X'||cell(x,y)=='N'||u.sub=='ram'&&cell(x,y)=='W'&&dist(u,{x,y})<3)&&DIR.some(([a,b])=>R.has(key(x+a,y+b))))l.push({x,y});return l.sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
 /* 呂布這類守將：兵力掉到一定比例就退回關內 */
 const backNow=t=>{const b=ST().back;return b&&!S.ev.back&&t.id==b.id&&!'cLO'.includes(cell(t.x,t.y))?b:null};
 async function fallBack(){const b=ST().back;if(!b||S.ev.back)return;const u=get(b.id);if(!u||u.hp<=0||men(u)>b.at||!backNow(u))return;S.ev.back=1;let[x,y]=b.to;const o=unitAt(x,y);if(o){for(const[a,c]of DIR)if(at(x+a,y+c)?.c&&!unitAt(x+a,y+c)){o.x=x+a;o.y=y+c;break}}

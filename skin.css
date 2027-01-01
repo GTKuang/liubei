@@ -87,3 +87,4 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 #turn.late{color:#ff8a6a}
 .tcard .why{grid-column:1/-1;font-style:normal;font-size:14px}.tcards.tcards.sm .tcard>.why{display:block}
 #vet .zf{display:block;width:min(100%,300px);margin:10px 0 2px}
+#title .by .ver{display:block;margin-bottom:3px}#menu p.ver{margin:4px 2px 0;font-size:13px;line-height:1.5;text-align:center;color:#c9ad84}
