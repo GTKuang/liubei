@@ -15,21 +15,23 @@
  const died=()=>Object.entries(S.st||{}).filter(([k])=>get(k)&&!get(k).side).reduce((n,[,x])=>n+Math.max(0,x.t-x.j),0);
  {const old=startStage;startStage=async function(id,t){const r=await old(id,t);if(real())send('go',{st:id,df:P.diff||0,u:team()}).catch(()=>{});return r}}
  let pend=null;
+ /* 打贏的成績很重要，網路不穩或後台太忙時，隔幾秒再試兩次 */
+ async function winUp(q){for(let i=0;i<3;i++){try{return await send('win',q)}catch(e){if(i==2||!['busy','slow'].includes(e.c))return null;await new Promise(r=>setTimeout(r,6000*(i+1)))}}}
  {const old=recEnd;recEnd=function(id){const r=old(id);if(!real())return r;const l=S.units.filter(u=>!u.side&&!u.guest&&mate(u.id)),X=(ST()?.spar?[]:Object.entries(S.st||{})).filter(([k])=>get(k)&&!get(k).side),mx=(a,f)=>a.filter(z=>f(z)>0).sort((x,y)=>f(y)-f(x))[0],best={},put=(k,v,u,x='')=>{if(u&&v>0)best[k]=[v,u.id,jobKey(u),u.lv,x]};
   const h=mx(X,([,x])=>x.mx?.v||0),c=mx(X,([,x])=>x.h),kk=mx(X,([,x])=>x.k);if(h)put('hit',h[1].mx.v,get(h[0]),`${h[1].mx.by}打${h[1].mx.to}`);if(c)put('heal',c[1].h,get(c[0]));if(kk)put('kill',kk[1].k,get(kk[0]));for(const[k,f]of[['atk',pAtk],['mat',mAtk],['hp',u=>u.max]]){const u=mx(l,f);put(k,f(u),u)}
-  const q={st:id,df:P.diff||0,tn:S.turn,fl:fallen(),dd:died(),sec:S.sec||0,u:team(),best,rk:ranked(id)?1:0};pend={id,q,p:send('win',q).catch(()=>null)};if(id=='s1')goat('win1a','打贏第一關');if(id=='s4')goat('ch1','打完第一章');if(id=='x4')goat('ch2','打完第二章');cache={};return r}}
+  const q={st:id,df:P.diff||0,tn:S.turn,fl:fallen(),dd:died(),sec:S.sec||0,u:team(),best,rk:ranked(id)?1:0};if(q.rk){tb.id=id;tb.df=q.df}pend={id,q,p:winUp(q)};pend.p.then(()=>{cache={};if(scene=='map'&&tab=='rec'&&rtab=='top')drawHub()});if(id=='s1')goat('win1a','打贏第一關');if(id=='s4')goat('ch1','打完第一章');if(id=='x4')goat('ch2','打完第二章');cache={};return r}}
  {const old=gameOver;gameOver=async function(w){if(real())send('lose',{st:S.stage,df:P.diff||0,tn:S.turn,fl:fallen(),dd:died(),sec:S.sec||0,u:team()}).catch(()=>{});return old(w)}}
  /* 打贏後：只說好消息 */
  const BN={hit:'最大一擊',heal:'單場治療最多',kill:'單場打倒最多部隊',atk:'最高物理攻擊',mat:'最高法術攻擊',hp:'最高兵力'};
  {const old=meritShow;meritShow=function(r,f){const z=old(r,f),me=pend;if(z&&me&&r?.id==me.id)me.p.then(x=>{if(!x||$('merit').hidden||pend!=me)return;const l=[];if(x.pct>=50)l.push(`這一關你打了 ${me.q.tn} 回合，<b>比 ${x.pct}% 的玩家快</b>`);if(x.fast)l.push(`登上天下榜「最快通關」<b>第 ${x.fast} 名</b>！`);if(x.safe&&x.safe<=TOPN)l.push(`登上天下榜「最少陣亡」<b>第 ${x.safe} 名</b>！`);for(const k in x.best||{})if(x.best[k]<=3)l.push(`登上天下榜「${BN[k]}」<b>第 ${x.best[k]} 名</b>！`);if(!WEB.ses&&x.could)l.push('這個成績可以上天下榜！登入之後，下次打贏就會記上你的名字。');if(l.length)$('mrb').insertAdjacentHTML('beforeend',`<div class="brag">${l.map(t=>`<p>${t}</p>`).join('')}</div>`)});return z}}const TOPN=10;
  /* ----- 天下榜 ----- */
- let cache={},tb={v:'st',id:'',df:0};const isA=()=>{try{return !!localStorage.getItem('liubei-adm')}catch{return false}};
+ let cache={},tb={v:'st',id:'',df:-1};const isA=()=>{try{return !!localStorage.getItem('liubei-adm')}catch{return false}};
  const lu=u=>u?.length?`<details class="lnp"><summary>看陣容</summary><p>${u.map(x=>`${esc(hn(x[0]))} <span class="dim">${esc(jn(x[1]))} Lv${+x[2]}</span>`).join('、')}</p></details>`:'';
  const mine=e=>WEB.ses&&e.id=='u'+WEB.ses.id, del=(e,f)=>isA()?`<button class="quiet" data-tb="del" data-id="${esc(e.id)}" data-f="${f}">刪除</button>`:'';
  const rows=(l,val,sub,f)=>l?.length?`<ol class="tbl">${l.map((e,i)=>`<li class="${mine(e)?'me':''} r${i+1}"><span class="rn">${i+1}</span><div><b>${esc(e.name)}</b>${mine(e)?'<em>你</em>':''}${sub(e)}</div><span class="tv">${val(e)}</span>${del(e,f)}</li>`).join('')}</ol>`:'<p class="dim">還沒有人上榜，第一名等你來拿。</p>';
  async function pull(k,q){if(cache[k]?.d)return;cache[k]={w:1};try{cache[k]={d:(await WEB.call('top',q)).d}}catch(e){cache[k]={e:e.message}}if(tab=='rec'&&rtab=='top')drawHub()}
  const need=(k,q)=>{const c=cache[k];if(!c)pull(k,q);return c?.d?null:c?.e?`<p>${esc(c.e)}</p><button data-tb="re">再試一次</button>`:'<p class="dim">讀取中…</p>'};
- window.TopBoard=()=>{const l=[...Object.values(CODE.main).flat(),...Object.values(CODE.side).flat()].filter(k=>ranked(k)&&P.done[k]);if(!l.includes(tb.id))tb.id=l.at(-1)||'';
+ window.TopBoard=()=>{const l=[...Object.values(CODE.main).flat(),...Object.values(CODE.side).flat()].filter(k=>ranked(k)&&P.done[k]);if(!l.includes(tb.id))tb.id=l.at(-1)||'';if(tb.df<0)tb.df=P.diff||0;
   const head=`<div class="rowb cxf tbv"><button data-tb="v" data-v="st" aria-pressed="${tb.v=='st'}">關卡紀錄</button><button data-tb="v" data-v="best" aria-pressed="${tb.v=='best'}">神蹟和最強武將</button></div>${WEB.ses?'':`<p class="pget">登入後打贏的成績才會上榜，還可以換裝置接著玩。</p><div class="rowb"><button class="main" data-tb="in">登入／註冊</button></div>`}`;
   if(tb.v=='best'){const w=need('best',{k:'best'}),D=cache.best?.d||{};return head+(w||`<div class="tbg">${Object.entries(BN).map(([k,n])=>`<section><h3 class="sep">${n}</h3>${rows(D[k],e=>(+e.v).toLocaleString(),e=>`<br><span>${esc(hn(e.h))}</span> <span class="dim">${esc(jn(e.j))} Lv${+e.lv}${e.x?`，${esc(e.x)}`:''}</span>`,k)}</section>`).join('')}</div>`)}
   if(!tb.id)return head+'<p class="dim">打贏主線或支線之後，就能在這裡看到大家的紀錄。</p>';
