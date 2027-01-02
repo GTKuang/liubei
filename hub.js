@@ -162,7 +162,7 @@ $('saveb').onclick=$('tload').onclick=()=>{$('files').hidden=false;drawFiles();C
 /* ===== 開始 ===== */
 $('hero').innerHTML=`<rect width="360" height="170" fill="#f3b8a8"/><circle cx="262" cy="52" r="30" fill="#fbe2b8"/><path d="M0 118q60-40 120-14 60-46 130-10 60-26 110 4v72H0z" fill="#c98878"/><path d="M0 134q90-22 180-6 90-18 180 2v40H0z" fill="#7f9c4c"/>`+[[40,150,1.1],[318,146,1.2]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0q3-30-2-50h8q-2 24 4 50z" fill="#5b3424"/><circle cx="-14" cy="-54" r="22" fill="#f08ba0"/><circle cx="12" cy="-62" r="24" fill="#f7a8b8"/><circle cx="24" cy="-42" r="17" fill="#e87590"/></g>`).join('')+['gy','lb','zf'].map((k,i)=>`<g transform="translate(${88+i*62} ${i==1?72:66}) scale(1.9)">${sprite(PEOPLE[k])}</g>`).join('');
 $('tnew').onclick=async()=>{if(store().auto){const i=await talk(null,'新遊戲','自動存檔會被新進度蓋掉，其他裝置也會跟著換成新的。存檔一到三不受影響。',['返回','開始新遊戲']);if(!i)return}P=newGame();pick=new Set(START.slice(0,6));$('title').hidden=true;S=null;tab='map';show('map');save();await Intro.run();await vetAsk();await pickDiff()};$('tint').onclick=()=>Intro.run();
-$('csync').onclick=()=>{Cloud.flush();Cloud.pull()};
+$('cdn').onclick=()=>Cloud.force('dn');$('cup').onclick=()=>Cloud.force('up');$('csync').onclick=()=>{Cloud.flush();Cloud.pull()};
 /* 繼續之前先問一次雲端（最多等 5 秒），才不會接著玩到舊的進度 */
 $('tgo').onclick=async()=>{const b=$('tgo');if(Cloud.live&&!b.dataset.w){b.dataset.w=1;b.disabled=true;b.textContent='確認雲端進度…';await Promise.race([Cloud.pull(),new Promise(r=>setTimeout(r,5000))]);delete b.dataset.w;Cloud.paint();if($('title').hidden||!$('talk').hidden)return}load(store().auto)};document.body.dataset.scene='map';Cloud.start();
 /* ===== 說明表 ===== */

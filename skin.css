@@ -126,3 +126,5 @@ body.tu:not(.tuf) [data-a=back],body.tu #auto,body.tu #brbt,body.tu #zrow,body.t
 .task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}.task .tkn{flex:1 1 auto}.task .stars{margin-left:auto;padding:0 10px}h2 .stars,h3 .stars{margin-left:10px;vertical-align:middle;font-size:18px}
 @media(max-width:600px){.task .stars{font-size:14px;letter-spacing:0;padding:0 7px}.task{flex-wrap:nowrap}.task .tkn{min-width:0}}
 .csy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.csy .cst{margin:0}#csync{min-height:38px;padding:6px 12px;font-size:15px}
+#cnow{margin:10px 0 4px;padding:12px 14px;border:1px solid #a87f42;border-radius:3px;background:#00000030}#cnow p{margin:0 0 10px;line-height:1.7}#cnow .rowb{gap:10px}
+.cst[data-st=off]{color:#ffcf8a}

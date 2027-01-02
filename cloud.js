@@ -8,9 +8,14 @@ const Cloud=(()=>{
  const setBase=(k,ts)=>{base[k]=ts;try{localStorage.setItem(BK,JSON.stringify(base))}catch{}};
  const dev=()=>/iPad|Tablet/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)?'平板':/Mobi|Android|iPhone/.test(navigator.userAgent)?'手機':'電腦';
  const now=()=>{const d=new Date();return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
- const TXT={wait:()=>'雲端存檔：連線中…',on:()=>`雲端存檔已開啟${when?`，${when} 同步`:''}`,busy:()=>'雲端存檔：上傳中，先別關掉…',off:()=>typeof WEB!='undefined'?WEB.off():'雲端存檔沒有開啟，進度只存在這台裝置。請先登入 Claude，再打開這一頁。',err:()=>'雲端暫時連不上，進度先存在這台，連上後會補傳。',full:()=>typeof WEB!='undefined'&&!WEB.ses?WEB.off():'雲端不接受這次存檔，進度只存在這台裝置。'};
+ const TXT={wait:()=>'雲端存檔：連線中…',on:()=>`雲端存檔已開啟${when?`，${when} 同步`:''}`,busy:()=>'雲端存檔：上傳中，先別關掉…',off:()=>typeof WEB!='undefined'?WEB.off():'雲端存檔沒有開啟，進度只存在這台裝置。請先登入 Claude，再打開這一頁。',err:()=>`雲端暫時連不上${typeof WEB!='undefined'&&WEB.last?`（${WEB.last.replace(/。$/,'')}）`:''}，進度先存在這台，連上後會補傳。`,full:()=>typeof WEB!='undefined'&&!WEB.ses?WEB.off():'雲端不接受這次存檔，進度只存在這台裝置。'};
+ /* 存讀檔裡直接寫出：登入哪個帳號、雲端上現在是哪一份、這台是哪一份，並且可以自己決定要用哪邊 */
+ let sure='',msg='';const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ function nowPaint(){const on=!!col?.refresh,c=seen.auto,l=local('auto'),same=c&&l&&c.ts===l.ts;$('cnow').hidden=!on;if(!on)return;if(!same&&msg.includes('已經傳'))msg='';
+  $('cnowt').innerHTML=`帳號：<b class="acn"></b><br>雲端上的自動存檔：${c?esc(sub(c)):'還沒有'}<br>這台的自動存檔：${l?esc(sub({...l,dev:''})):'還沒有'}<br>${msg?`<b class="got">${msg}</b>`:c&&l?same?'<b class="got">兩邊一樣</b>':'<b class="bad">兩邊不一樣</b>':''}`;$('cnowt').querySelector('.acn').textContent=typeof WEB!='undefined'&&WEB.ses?.name||'';
+  $('cdn').disabled=!c||same||st=='busy'||pulling;$('cup').disabled=!l&&!P||same||st=='busy'||pulling;$('cdn').textContent=sure=='dn'?'再按一次，換成雲端的':'把雲端的拿下來';$('cup').textContent=sure=='up'?'再按一次，蓋過雲端的':'把這台的傳上去'}
  function paint(){for(const id of['cst','cst2'])if($(id)){$(id).textContent=TXT[st]();$(id).dataset.st=st}
-  const a=store().auto;$('tgo').hidden=!a&&st!='wait';$('tgo').disabled=st=='wait';$('tgo').textContent=st=='wait'?'讀取雲端進度…':'繼續遊戲';$('csync').hidden=!(col?.refresh);$('csync').disabled=pulling||st=='busy';$('csync').textContent=pulling?'同步中…':'立即同步';if(!$('files').hidden)drawFiles($('fnote').textContent)}
+  const a=store().auto;$('tgo').hidden=!a&&st!='wait';$('tgo').disabled=st=='wait';$('tgo').textContent=st=='wait'?'讀取雲端進度…':'繼續遊戲';nowPaint();$('csync').hidden=!(col?.refresh);$('csync').disabled=pulling||st=='busy';$('csync').textContent=pulling?'同步中…':'立即同步';if(!$('files').hidden)drawFiles($('fnote').textContent)}
  const go=s=>{st=s;paint()};
  const local=k=>store()[k], write=(k,v)=>{put(k,v,1)};
  const parse=d=>{try{const v=JSON.parse(d.json);return v&&v.P?{...v,ts:d.ts,dev:d.dev}:null}catch{return null}};
@@ -54,4 +59,9 @@ const Cloud=(()=>{
  /* 手動存檔馬上傳；pull 立刻問一次雲端 */
  const now1=k=>{if(!col||k=='old')return;clearTimeout(timer[k]);timer[k]=0;first[k]=undefined;push(k)};
  const pull=async()=>{if(!col?.refresh||pulling)return;pulling=true;paint();try{await col.refresh()}finally{pulling=false;paint()}};
- return {now:now1,pull,get live(){return !!col?.refresh},again,ach:achUp,start,dirty,flush,paint,get st(){return st}}})();
+ /* 玩家自己決定用哪邊：要按兩次。被換掉的那份留在「換下來的進度」 */
+ const force=async w=>{if(!col?.refresh||st=='busy')return;if(sure!=w){sure=w;msg='';paint();setTimeout(()=>{if(sure==w){sure='';paint()}},6000);return}sure='';queue.delete('auto');
+  if(w=='dn'){await pull();const c=seen.auto;if(!c)return;if(scene=='battle'&&busy){msg='等我軍行動時再換。';return paint()}const l=local('auto');if(l&&l.ts!==c.ts)write('old',l);write('auto',c);setBase('auto',c.ts);queue.delete('auto');msg='';load(store().auto);return}
+  if(scene!='title')save();const l=local('auto');if(!l)return;const v={...l,ts:Date.now()};write('auto',v);clearTimeout(timer.auto);timer.auto=0;first.auto=undefined;go('busy');
+  try{const c=seen.auto;if(c)write('old',c);await col.doc('lb-auto').set({json:JSON.stringify({...v,dev:undefined}),ts:v.ts,dev:dev()});seen.auto={...v,dev:dev()};setBase('auto',v.ts);when=now();st='on';msg=`${when} 已經傳到雲端，可以換裝置了`}catch(e){st='err';msg='傳不上去：'+(WEB.last||'連不上')}paint()};
+ return {force,now:now1,pull,get live(){return !!col?.refresh},again,ach:achUp,start,dirty,flush,paint,get st(){return st}}})();

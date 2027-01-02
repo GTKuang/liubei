@@ -15,7 +15,7 @@ const WEB=(()=>{const URL_=(window.LB_API||'').trim(), SK='liubei-web';let ses=n
  const pack1=async s=>typeof CompressionStream=='undefined'?{p:s}:{z:b64(new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()))};
  const open1=async o=>o.z?new Response(new Blob([Uint8Array.from(atob(o.z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text():o.p;
  const inn=async d=>({json:await open1(d),ts:d.ts,dev:d.dev}), outt=async d=>({...await pack1(d.json),ts:d.ts,dev:d.dev}), meta={fromCache:false,hasPendingWrites:false};
- const fail=e=>{if(e.c=='login'){keep(null);expired=true;setTimeout(()=>window.Acct?.paint())}throw{code:e.c=='login'?'not_granted':e.c=='big'?'quota_exceeded':'unavailable'}};let expired=false;
+ const fail=e=>{last=e.message;if(e.c=='login'){keep(null);expired=true;setTimeout(()=>window.Acct?.paint())}throw{code:e.c=='login'?'not_granted':e.c=='big'?'quota_exceeded':'unavailable'}};let expired=false,last='';
  /* 給 cloud.js 用的資料庫外殼 */
  let pushN=0,pushing=0,fresh=null;
  const col={doc:id=>({get:async()=>{try{const k=id.slice(3),d=(await call('pull',{token:ses?.token,k})).docs[k],v=d&&await inn(d);return {exists:!!v,data:()=>v,metadata:meta}}catch(e){fail(e)}},
@@ -27,4 +27,4 @@ const WEB=(()=>{const URL_=(window.LB_API||'').trim(), SK='liubei-web';let ses=n
    const h=()=>{if(!document.hidden&&Date.now()-last>8000)go()},t=setInterval(()=>{if(!document.hidden&&Date.now()-last>60000&&(scene=='title'||scene=='map'&&!busy))go()},15000);
    fresh=go;go();document.addEventListener('visibilitychange',h);addEventListener('focus',h);addEventListener('online',h);return ()=>{off=true;fresh=null;clearInterval(t);document.removeEventListener('visibilitychange',h);removeEventListener('focus',h);removeEventListener('online',h)}}};
  window.claude={use:async n=>n=='db'?{collection:()=>col}:n=='user'?{id:async()=>URL_&&ses?ses.id:null}:null};
- return {call,hash,keep,get ses(){return ses},get cid(){return cid},on:!!URL_,off:()=>!URL_?'雲端存檔還沒開放，進度只存在這台裝置。':expired?'登入已經過期，請重新登入，進度才會繼續同步。':'還沒登入，進度只存在這台裝置。登入後，換手機或電腦都能接著玩。'}})();
+ return {get last(){return last},call,hash,keep,get ses(){return ses},get cid(){return cid},on:!!URL_,off:()=>!URL_?'雲端存檔還沒開放，進度只存在這台裝置。':expired?'登入已經過期，請重新登入，進度才會繼續同步。':'還沒登入，進度只存在這台裝置。登入後，換手機或電腦都能接著玩。'}})();
