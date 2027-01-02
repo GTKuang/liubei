@@ -94,3 +94,14 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 @media(max-width:600px){body[data-scene=battle] .tools{gap:6px;flex-wrap:nowrap;width:100%}body[data-scene=battle] .tools>button,body[data-scene=battle] .mnw>button{padding-inline:8px;font-size:15px;white-space:nowrap}body[data-scene=battle] .tools>button{flex:1 1 auto}}
 #rn{pointer-events:none}.rnd{animation:rnd .55s linear infinite}@keyframes rnd{to{transform:translate(-48px,144px)}}@media(prefers-reduced-motion:reduce){.rnd{animation:none}}
 #board.dry #land{filter:sepia(.6) saturate(1.35) hue-rotate(-8deg)}
+.kingw>.body{scale:1.28;transform-origin:24px 44px}
+#title .by button.ver{display:block;margin:0 0 3px auto;padding:2px 4px;background:none;box-shadow:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;min-height:0}
+.ule{border-top:1px solid #6a4030;padding:12px 0}.ule h3{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 6px;color:#f0c65a}.ule h3 small{font-weight:400;font-size:14px;color:#c9ad84}.ule ul{margin:0;padding-left:1.3em}.ule li{margin:5px 0;line-height:1.6}
+.newdot{position:relative}.newdot::after{content:"";position:absolute;left:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#e0281c;border:2px solid #fff3dc}
+#title .by button.ver.newdot::after{left:-14px;top:1px}
+
+/* 對話視窗：內容再長也不會超出畫面，文字可以捲動，按鈕固定在最下面 */
+#talk{overflow:hidden;align-items:end;grid-template-rows:minmax(0,1fr)}
+#talk>div{max-height:100%;margin-bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:0}
+@media(min-height:700px){#talk{padding-bottom:max(16px,5vh)}}
+#talk .row{position:sticky;bottom:0;margin:0 -24px;padding:10px 24px 18px;background:linear-gradient(180deg,#e9d2a400,#e9d2a4 14px)}

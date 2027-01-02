@@ -11,7 +11,7 @@ for(const id in codeOf)if(STAGES[id])STAGES[id].n=codeOf[id]+' '+STAGES[id].n;
 const DEV=false;
 if(!DEV)TABS.splice(TABS.findIndex(t=>t[0]=='arena'),1);
 /* 建議等級 */
-const TLVS={cv:5,sk:5,sj:5,s1:2,s2:4,zz:6,s3:7,s4:9,a:3,c:5,b:8,h_wolf:4,h_boar:4,h_horse:5,h_tiger:5,h_leo:6,h_bear:6,h_snake:8,x1:11,x2:12,x3:14,xw:14,x4:17,xb:12,xc:13,xa:16,drg:14,azu:14,bhu:15,xwu:16,zque:17,yw:18,twn:16,h_yin:13,si:14,qyu:13};
+const TLVS={cv:5,sk:5,sj:5,s1:2,s2:4,zz:6,s3:7,s4:9,a:3,c:5,b:8,h_wolf:4,h_boar:4,h_horse:5,h_tiger:5,h_leo:6,h_bear:13,h_snake:13,x1:11,x2:12,x3:14,xw:14,x4:17,xb:12,xc:13,xa:16,drg:14,azu:14,bhu:15,xwu:16,zque:17,yw:18,twn:16,h_yin:13,si:14,qyu:13};
 const TDEN={'t_':'一般山賊','t_gang':'擒賊先擒王','t_bolt':'落雷','t_raise':'死人復活','t_scat':'霧中失散','t_amb':'林間伏兵','t_fort':'火燒山寨'};
 const TSUB={lb:'kin',gy:'icv',zf:'lcv',zjg:'hvy',ty:'pike',gsy:'lbw',gaoy:'ce',jy:'sup',miz:'sup',qz:'icv',chend:'icv',sunq:'ce',dchan:'ge',xhb:'cbw',lyan:'sup'}, TALL=['lb','gy','zf','zjg','gsy','gaoy','jy','ty','qz','chend','miz','sunq','dchan','xhb','lyan'];
 const TGEAR=['凡品','良品','精品','名品','神武'];
@@ -19,7 +19,7 @@ let tt={id:'s1',lv:2,gear:0,diff:0,src:'new',ids:null,jobs:{},story:1,kit:1};
 try{Object.assign(tt,JSON.parse(localStorage.getItem('liubei-test')||'{}'))}catch{}
 if(!tt.av){tt.av=1;tt.src='auto';tt.ids=null} // 第一次看到自動配隊時，先切過去
 /* ----- 自動配隊：照一般玩家打到這一關時的樣子，不特別強也不特別弱 ----- */
-const ALV={...TLVS,s1:1,s2:3,m:6,h_wolf:3,h_boar:4}, AJOIN=[['lb',0],['gy',0],['zf',0],['jy',0],['zjg',0],['gsy',0],['gaoy',0],['ty',4],['xhb',6],['lyan',6],['qz',5],['miz',12],['chend',13],['sunq',14]];
+const ALV={...TLVS,s1:1,s2:3,m:6,h_wolf:4,h_boar:4}, AJOIN=[['lb',0],['gy',0],['zf',0],['jy',0],['zjg',0],['gsy',0],['gaoy',0],['ty',4],['xhb',6],['lyan',6],['qz',5],['miz',12],['chend',13],['sunq',14]];
 const aut=()=>tt.src=='auto', aLv=id=>ALV[id]||7;
 /* 裝備：剛開始是基本款，之後武器和盔甲先換好的，主將的武器再好一級 */
 const aRar=(id,lv,s)=>{const m=['lb','gy','zf'].includes(id)&&s=='w'?1:0,wa=s=='w'||s=='a';return lv<3?0:lv<6?(wa?1:0):lv<9?1+m:lv<13?(wa?2:1):lv<17?(wa?2+m:1):wa?2+m:2};

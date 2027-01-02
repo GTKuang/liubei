@@ -33,7 +33,7 @@ const FD={
   pre:[['zf','喲，還搭了木柵，當自己是官軍啊？'],['jy','木頭做的東西嘛……燒了它不就得了？']],
   m:['MMMMMMMMMMmmttggttgg','MMkpppppxmggggggggtg','MpppAppxggggtgggmggg','MpPppppxgggggggggg@g','MppppCpppIgggggg@g@g','MQkppppxggpppppp@p@p','Mpppppkxggpppppp@p@p','MppppCpppIggggggg@gg','MpppppIxggggggggg gg','MpppAppxggggggmggggg','MMkpppppxmggtgggggtg','MMMMMMMMMMmttgggtggg']}};
 const HF={
- wolf:{n:'夜守羊圈',night:1,cap:6,max:14,d:'狼群趁夜把羊圈團團圍住，從四面八方撲上來。守在中間，別讓牠們同時咬住一個人。',
+ wolf:{n:'夜守羊圈',night:1,cap:8,max:14,d:'狼群趁夜把羊圈團團圍住，從四面八方撲上來。守在中間，別讓牠們同時咬住一個人。',
   tip:'一開始就被包圍。大家靠在一起，先合力清掉一邊。',
   m:['gggggtggggggggtggg','ggNgggggggggggNggg','ggggggggggggggggtg','gggggggpppppgggggg','gtggggpp@p@ppggggg','ggggggp@ppp@pggggg','Ngggggpp@p@ppgggKg','ggggggppppppggggtg','gggggggppppggggggg','ggtggggggggggggggg','gggNggggggggggNggg','ggggggtgggggggtggg']},
  boar:{n:'追野豬王',cap:5,max:16,d:'野豬王拱爛了粟田，帶著豬群往山裡逃。沿著山溝追上去，要在牠鑽進深山之前打倒牠。',
@@ -92,10 +92,10 @@ async function flee(u){const c=S.chase;look=u.id;focusOn(u.x);await sleep(250);i
  if(!moved){const t=live(0).filter(f=>can(u,f)).sort((a,b)=>a.hp-b.hp)[0];if(t){say(`${u.name} 被堵住，拼命掙扎`);await battle(u,t)}}else say(`${u.name} 往${c.to}逃，還剩 ${chaseLeft()} 格`)}
 {const old=team;team=async function(side){if(side==1&&S.chase){const u=chaseU();if(u&&!madAt(u)&&!u.mix){await flee(u);u.acted=true;if(await check())return}}return old(side)}}
 /* ===== 山洞：看不到遠處；野獸聽到腳步聲才會出來 ===== */
-const SIGHT=5, shown=u=>!u.side||!S||(S.inv&&u.cls=='yin'?!!(u.rv||u.vis):S.nt?nightSee(u):!S.dark||live(0).some(v=>dist(u,v)<=SIGHT));
+const SIGHT=5, shown=u=>!u.side||!S||(S.inv&&u.cls=='yin'?!!(u.rv||u.vis):S.nt?nightSee(u):!S.dark||live(0).some(v=>S.cave?mzSee(v,u):dist(u,v)<=SIGHT));
 /* 這一關有沒有看不見的敵人 */
 const unseen=()=>!!(S&&(S.inv||S.nt));
-{const old=team;team=async function(side){if(side==1&&S.dark)for(const u of live(1))if(u.lair&&(u.hp<u.max||live(0).some(v=>dist(u,v)<=7))){u.lair=0;u.hold=0;if(speed<50&&shown(u))pop(u,'！','#ffcf4a')}return old(side)}}
+{const old=team;team=async function(side){if(side==1&&S.dark)for(const u of live(1))if(u.lair&&(u.hp<u.max||(S.cave?mzWake(u):live(0).some(v=>dist(u,v)<=7)))){u.lair=0;u.hold=0;if(speed<50&&shown(u))pop(u,'！','#ffcf4a')}return old(side)}}
 {const old=build;build=function(id,t){const s=old(id,t),st=STAGES[id];if(st.chase)s.chase={...st.chase,i:0};if(st.dark)s.dark=1;if(st.night)s.night=1;if(st.inv)s.inv=1;if(st.nt){s.nt=1;s.torch=(st.torch||[]).map(([x,y])=>({x,y}));s.flr=[]}return s}}
 {const old=startStage;startStage=async function(id,t){await old(id,t);if(STAGES[id]?.kind=='den'){const k=STAGES[id].at;P.denv??=[];if(!P.denv.includes(k))P.denv.push(k)}}}
 /* ----- 畫面：黑暗、夜色、逃跑路線 ----- */

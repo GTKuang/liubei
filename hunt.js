@@ -46,7 +46,7 @@ function tryCatch(){for(const u of live(1))if(canCatch(u)){(S.caught??=[]).push(
 function huntEnd(st,got,L){const k=st.hk,c=S.caught||[],m={},f={},add=(o,x,n)=>o[x]=(o[x]||0)+n;
  for(const u of S.units)if(u.side&&u.hp<=0&&!c.includes(u.id)){const B=BST[u.cls],b=u.id==st.king;add(m,B.mat,b?2:1);if(B.food&&(b||u.cls=='deer'||Math.random()<.25))add(f,B.food,1)}
  for(const id of c){const x='m_'+id;if(!seen(x))gotIt(uniq(x,L),got);else if(id=='deer0')add(f,'lurong',3);else gotIt(forge('馬',Math.random()<.35?3:2,L),got)}
- if(k=='wolf')m.lang=Math.ceil(m.lang/2);if(k=='yin')m.yin=2;for(const x in m)P.mats[x]=(P.mats[x]||0)+m[x];for(const x in f)P.food[x]=(P.food[x]||0)+f[x];
+ if(k=='wolf')m.lang=Math.ceil(m.lang/4);if(k=='yin')m.yin=2;for(const x in m)P.mats[x]=(P.mats[x]||0)+m[x];for(const x in f)P.food[x]=(P.food[x]||0)+f[x];
  const t=[...Object.entries(m).map(([x,n])=>`${MATS[x]} ${n} 張`),...Object.entries(f).map(([x,n])=>`${FOOD[x].n} ${n} 份`)];if(t.length)got.push('得到'+t.join('、'));
  if(GIFT[k]){for(const x in GIFT[k].m)P.mats[x]=(P.mats[x]||0)+GIFT[k].m[x];for(const x in GIFT[k].f)P.food[x]=(P.food[x]||0)+GIFT[k].f[x];got.push('村民的謝禮：'+giftT(k))}
  if(k=='horse'&&!c.length)got.push('馬王倒下了，沒能活捉');

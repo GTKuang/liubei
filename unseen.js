@@ -129,6 +129,6 @@ TIPS.x3='夜戰。沿著暗巷走，會打的步兵斷後，派一兩個人先�
    夜戰、山洞、濃霧：這回合全隊已經看過的範圍內，走錯了還能取消。隱形的敵人（無影豹）：每一步都在試探，一律不能取消 */
 let fogM={k:'',s:new Set()};
 const fogR=()=>S.nt?ST().sneak?SNK.me:NS.see:SIGHT;
-const fogAdd=(c,r,s)=>{let n=0;for(let a=-r;a<=r;a++)for(let b=-(r-Math.abs(a));b<=r-Math.abs(a);b++){const x=c.x+a,y=c.y+b;if(okCell(x,y)&&!s.has(key(x,y))){s.add(key(x,y));n++}}return n};
+const fogAdd=(c,r,s)=>{let n=0;for(let a=-r;a<=r;a++)for(let b=-(r-Math.abs(a));b<=r-Math.abs(a);b++){const x=c.x+a,y=c.y+b;if(okCell(x,y)&&!s.has(key(x,y))&&(!S.cave||mzLos(c,{x,y}))){s.add(key(x,y));n++}}return n};
 {const old=walk;walk=async function(u,n){const on=S&&speed<50&&!u.side&&(S.nt||S.dark||S.inv),x=u.x,y=u.y;if(!on)return old(u,n);const k=S.stage+S.turn+P?.day,r=fogR();if(fogM.k!=k)fogM={k,s:new Set()};for(const v of live(0))fogAdd(v,r,fogM.s);const p=[];for(let c=n;c;c=c.p)p.push(c);await old(u,n);if(u.x==x&&u.y==y)return;
  let w=S.inv?1:0;if(!S.inv)for(const c of p)w+=fogAdd(c,r,fogM.s);if(w&&!u.bump){u.bump=1;if(!S.ev.fogTip){S.ev.fogTip=1;pop(u,'不能回頭','#ffe08a');say(S.inv?'看不見的敵人就在附近，走出去就不能取消移動':'探到新的地方，不能取消移動')}}}}

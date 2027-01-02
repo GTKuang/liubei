@@ -1,5 +1,42 @@
 'use strict';
-/* ===== 版本編號和更新日期：每次要上傳正式網站時改這裡。標題畫面右下角和選單最下面都會顯示 ===== */
-const VER={no:'1.9',date:'2027/1/2'};
-{const t=`版本 ${VER.no}　${VER.date} 更新`,a=document.querySelector('#title .by'),s=document.createElement('span');s.className='ver';s.textContent=t;a.prepend(s);
- const m=document.createElement('p');m.className='ver';m.innerHTML=`版本 ${VER.no}<br>${VER.date} 更新`;$('menu').append(m)}
+/* ===== 更新說明：每次有變動，就在最上面加一筆（版本、日期、時間、改了什麼）=====
+ 標題畫面右下角和選單的版本編號，都是讀最上面那一筆。c2:1 的項目，只開第一章的版本不會顯示 */
+const LOG=[
+ {v:'2.2',d:'2027/1/2',t:'08:50',l:[
+  '修正：戰利品太多時，勝利畫面超出手機螢幕，按不到「回地圖」。現在文字可以往下捲，按鈕固定在最下面',
+  '一打贏就先存檔，看戰利品時不小心關掉頁面也不會白打']},
+ {v:'2.1',d:'2027/1/2',t:'05:16',l:[
+  '山洞裡看不穿岩壁：轉角後面要走過去才看得到，沒走過的地方是全黑的',
+  {c2:1,s:'黑熊洞重做：三條互不相通的岔路，像迷宮，只有一條的盡頭有夜明珠。每次進去路都不一樣，可以帶 8 個人分頭找'}]},
+ {v:'2.0',d:'2027/1/2',t:'05:05',l:[
+  '草原追馬重做：場地變成很大的正方形，馬王沒有固定路線，會閃人，跑到場邊就失敗。野馬變多，可以帶 8 個人',
+  '夜守羊圈變難：三波狼從四面一起來，每邊 1、3、5 隻，每波多一隻狼王。可以帶 8 個人',
+  '選單加上「更新說明」']},
+ {v:'1.9',d:'2027/1/2',t:'04:12',l:[
+  '新法術「喚風」：打贏 1C 以後，策士能學，可以自己選風向',
+  {c2:1,s:'新關卡 2之13「大旱求雨」，過關後策士能學「祈雨」'},
+  '酸棗會盟不能再拿來練裝備']},
+ {v:'1.7',d:'2027/1/2',t:'00:30',l:['酸棗會盟的小兵打不完，倒幾隊就補幾隊，只能搶帥旗']},
+ {v:'1.6',d:'2027/1/2',t:'00:00',l:[
+  '新增「代打」：電腦幫你打，隨時可以收回來。用過的那一場不上天下榜',
+  '還沒選天賦、要補兵的時候，左上角會有紅點',
+  '步兵護衛以後，由擋刀的步兵反擊；他倒了就沒有反擊']},
+ {v:'1.5',d:'2027/1/1',t:'23:30',l:[
+  '新的山賊玩法「火燒山寨」：點著糧草，炸開木牆',
+  '剿匪賞金提高',
+  '排陣的時候可以直接撤退，選單可以回標題畫面']},
+ {v:'1.4',d:'2027/1/1',t:'22:06',l:[
+  '兩個新支線：山中神射、山林救人，可以招募夏侯博和劉琰',
+  '平原救民：賊兵會放火燒村，要帶會滅火的人',
+  '騎兵移動之後，也能再用衝鋒',
+  '天下榜會直接跳到剛打贏的關卡']}];
+const VER={no:LOG[0].v,date:LOG[0].d};
+{const K='liubei-log',get=()=>{try{return localStorage.getItem(K)}catch{return VER.no}},t=`版本 ${VER.no}　${VER.date} 更新`;
+ const o=document.createElement('div');o.id='ulog';o.className='over';o.style.zIndex=9;o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','ulh');
+ o.innerHTML=`<div style="max-width:720px"><div class="bar2"><h2 id="ulh">更新說明</h2><button id="ulx" class="quiet">關閉</button></div>${LOG.map(e=>{const l=e.l.map(x=>typeof x=='string'?x:x.c2&&window.NO2?'':x.s).filter(Boolean);return `<section class="ule"><h3>版本 ${e.v}<small>${e.d}　${e.t}</small></h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></section>`}).join('')}</div>`;document.body.append(o);
+ const b=document.createElement('button');b.id='ulb';b.textContent='更新說明';$('menu').append(b);
+ const s=document.createElement('button');s.className='ver';s.textContent=t;s.setAttribute('aria-label',t+'，看更新說明');document.querySelector('#title .by').prepend(s);
+ const m=document.createElement('p');m.className='ver';m.innerHTML=`版本 ${VER.no}<br>${VER.date} 更新`;$('menu').append(m);
+ const paint=()=>{const n=get()!=VER.no;for(const q of[b,s,$('menub')])q.classList.toggle('newdot',n)};paint();
+ const open=()=>{$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false');o.hidden=false;o.scrollTop=0;$('ulx').focus({preventScroll:true});try{localStorage.setItem(K,VER.no)}catch{}paint()},close=()=>{o.hidden=true};
+ b.onclick=s.onclick=open;$('ulx').onclick=close;o.addEventListener('click',e=>{if(e.target==o)close()});addEventListener('keydown',e=>{if(e.key=='Escape'&&!o.hidden){e.stopPropagation();close()}},true)}
