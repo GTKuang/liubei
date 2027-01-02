@@ -29,7 +29,7 @@ const RULE={
  base:88,phys:1.3,mbase:80,magic:1.15,min:15, // 傷害＝底數＋(攻－防)×係數
  lowP:.4,lowM:.85,      // 兵力快歸零時剩下的攻擊力：物理 40%，法術 85%
  dieM:.1,               // 法術造成的陣亡比例
- counter:.7,crit:1.5,splash:.5,parry:[10,.5,3,50],critP:[8,.4,3,50],
+ counter:.7,crit:1.5,splash:.5,parry:[10,.5,3,50],parryC:[6,.3,2,30],/* 騎兵的招架：只有其他兵種的六成，最高 30% */critP:[8,.4,3,50],
  foePt:.5,regen:.22,// 每回合傷兵歸隊＝傷兵×精神力%×regen
  mpBack:v=>Math.round(v>=80?10+(v-80)/3:10-(80-v)/10), // 每回合 MP 回復：精神力 80 回 10，以上每 3 點多 1
 

@@ -66,7 +66,7 @@ N('x4',{n:'下邳之戰',tag:'攻城',at:'xpi',need:['xt'],lv:[14,19],cap:10,max
  post:[['lvb','玄德公！你如今是座上客，我是階下囚，何不替我說一句話？'],{who:'cao',ask:'玄德，呂布此人，留還是不留？',opts:[['「公不見丁原、董卓之事乎？」',0,['lb','他先後殺了兩個義父。明公自己想吧。']],['沉默不語',1,['lb','（此人反覆，可轅門那一箭，他終究救過我。）']]]},['cg','陳宮今日，只求一死。'],['zl','要殺便殺，張遼何懼！'],['gy','張文遠是忠義之士，關某願以性命擔保。'],['','張遼歸了曹操。劉備則隨曹操，一起回到許都。']],
  win:{gold:4000,iron:3,drop:[3,2,2]}});
 /* 支線 */
-N('xb',{n:'汝南白毦',kind:'side',tag:'招募',at:'rn',need:['x1'],expire:'x4',lv:[10,18],cap:6,max:20,sea:2,hpx:1.2,gr:2,boss:'liup',goal:'擊退劉辟，陳到不能撤退',
+N('xb',{n:'汝南白毦',kind:'side',tag:'招募',at:'rn',need:['x1'],expire:'x4',lv:[10,18],cap:6,max:20,sea:2,hpx:1.2,gr:2,boss:'liup',goal:'擊退劉辟',
  desc:'陳到帶著殘兵，被汝南黃巾圍在林子中間。殺進去和他會合。他撐到最後就會加入，撤退了可以再挑戰。',
  map:['tttttttgggtttttttttt','ttgtttttgtttttmttttt','tggggtttgtttgggttttt','ttggtttggggttggttttt','tttttttgppgttttttggg','ttttggppkpppgggppggg','pppppppppppppppppppg','ttttggppppppgggppggg','tttttttgppgttttttggg','ttggttttggttttgttttt','tgggttttgtttgggttttt','ttttttttggtttttttttt'],
  us:[[18,6],[17,5],[17,7],[18,5],[18,7],[19,6]],guest:['chend',8,5],guestHp:1.6,

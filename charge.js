@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 衝鋒可以移動之後再用，所以點敵軍騎兵時，多畫出「下回合衝得到」的格子（橘色虛線） =====
  只看地形和擋路的人，不管他想衝誰；步兵卡位會讓他停下來，起跑的位置就少了 */
-function chgZone(u){const o=new Set(),red=new Set(),L=chgMax(u);for(const n of paths(u).values()){red.add(key(n.x,n.y));if(n.pass)continue;for(const[a,b]of DIR){let p=n;for(let i=1;i<=L;i++){const x=n.x+a*i,y=n.y+b*i;if(x<0||y<0||x>=W||y>=H)break;const c={x,y};if(!at(x,y).c||!meleeOk(p,c))break;const e=unitAt(x,y),bad=costAt(u,x,y)!=1||'sLO'.includes(cell(x,y))||burning(x,y);if(e&&e!=u&&e.side==u.side)break;o.add(key(x,y));if(bad||e&&e.sub=='pike'&&!e.conf)break;p=c}}}
+function chgZone(u){const o=new Set(),red=new Set(),L=chgMax(u);for(const n of paths(u).values()){red.add(key(n.x,n.y));if(n.pass)continue;for(const[a,b]of DIR){let p=n;for(let i=1;i<=L;i++){const x=n.x+a*i,y=n.y+b*i;if(x<0||y<0||x>=W||y>=H)break;const c={x,y};if(!at(x,y).c||!meleeOk(p,c))break;const e=unitAt(x,y),bad=chgBad(u,x,y);if(e&&e!=u&&e.side==u.side)break;o.add(key(x,y));if(bad||e&&e.sub=='pike'&&!e.conf)break;p=c}}}
  for(const k of red)o.delete(k);return o}
 const chgSoon=u=>u.side&&u.cls=='cav'&&!u.seal&&!u.post&&u.mp+(S.turn>1?RULE.mpBack(u.ab[4])+fxv(u,'mpr')+chgPlus(u):0)>=tcost(u);
 {let memo='',cells=null;const old=drawHL;drawHL=function(){old();if(!S||!sel||!sel.side||!reach||mode=='act'||mode=='aim'||!shown(sel)||!chgSoon(sel))return;
@@ -46,6 +46,15 @@ const CAI={mp:[10,16,22],add:[3,5,7],want:[18,30,42],more:[14,18,22]}, chgKeen=u
  chgPlus=u=>chgKeen(u)?CAI.add[S.diff||0]:0, chgWant=o=>chgKeen(o.u)?CAI.want[S.diff||0]+(chgHitN(o)-1)*CAI.more[S.diff||0]:0;
 function chgHitN(o){const u=o.u,X=u.x,Y=u.y;u.x=o.from.x;u.y=o.from.y;const r=chgRun(u,o.to);u.x=X;u.y=Y;return r?.hits.length||1}
 {const old=foeMake;foeMake=function(st,...z){const q=old(st,...z);if(q.cls=='cav'&&q.mmp&&st!=STAGES.s1&&st!=STAGES.m)q.mp=Math.min(q.mmp,Math.max(q.mp||0,CAI.mp[bdf||0]));return q}}
+
+/* ===== 衝鋒被擋住時，在擋路的那一格打叉並寫原因。只有那個方向看得到敵人才畫 ===== */
+function chgWhy(u){const o=[],L=chgMax(u);for(const[a,b]of DIR){let p=u,foe=0,end=0,w=null;const ln=[];for(let i=1;i<=L;i++){const x=u.x+a*i,y=u.y+b*i;if(x<0||y<0||x>=W||y>=H)break;ln.push({x,y})}
+  for(const[i,c]of ln.entries()){const{x,y}=c,e0=unitAt(x,y),e=e0&&shown(e0)?e0:null;if(!at(x,y).c||!meleeOk(p,c))w=at(x,y).c?'高低差':at(x,y).n||'有阻擋';else if(e&&e.side==u.side)w='自己人';else if(chgBad(u,x,y)&&!e)w=burning(x,y)?'著火':at(x,y).n;else if(e?.air)w='飛在空中';
+   if(w){w={x,y,t:w,i};break}if(e){foe=1;if(e.big||chgBad(u,x,y)||e.sub=='pike'&&!e.conf){w={x,y,t:e.big?'體型太大':e.sub=='pike'&&!e.conf?'槍兵擋住':at(x,y).n,i,hit:1};break}}else end=1;p=c}
+  const later=w&&ln.slice(w.i).some(c=>{const e=unitAt(c.x,c.y);return e&&e.side!=u.side&&shown(e)});
+  if(w&&(foe||later))o.push(w);else if(!w&&foe&&!end&&ln.length)o.push({...ln.at(-1),t:'沒地方停',hit:1})}return o}
+{const old=drawHL;drawHL=function(){old();let g=$('cwy'),h='';if(S&&sel&&!sel.side&&!busy&&tac=='chg')for(const q of chgWhy(sel)){const X=q.x*C,Y=q.y*C,w=q.t.length*13+8;h+=`${q.hit?'':`<path d="M${X+14} ${Y+8}l20 20m0-20l-20 20" stroke="#1c0d0b" stroke-width="9" stroke-linecap="round"/><path d="M${X+14} ${Y+8}l20 20m0-20l-20 20" stroke="#ff6a50" stroke-width="5" stroke-linecap="round"/>`}<rect x="${X+24-w/2}" y="${Y+31}" width="${w}" height="17" rx="3" fill="#1c0d0b" fill-opacity=".92"/><text x="${X+24}" y="${Y+44}" text-anchor="middle" font-size="13" font-weight="700" fill="#ffc0b0">${q.t}</text>`}
+ if(!g){if(!h)return;g=document.createElementNS(SVGN,'g');g.id='cwy';g.setAttribute('pointer-events','none')}g.innerHTML=h;$('board').insertBefore(g,$('fx'))}}
 
 /* ===== 選衝鋒時，每個會撞到的敵人頭上直接標出預計打掉多少 ===== */
 const chgEst=(u,e,n)=>Math.min(e.hp,Math.floor(dmgOf(u,e)*chgMul(u,n)));

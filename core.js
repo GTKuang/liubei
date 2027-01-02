@@ -30,7 +30,7 @@ let bdf=0;const dfOf=()=>DIFF[S?.diff||0], dfm=a=>a.side?dfOf().dmg:1;
 const curve2=([b,k,lo,hi],d,x=0)=>Math.round(clip(b+k*d+x,lo,hi+x));
 /* 文官、歌姬和野獸不拿兵器擋，是閃開；機率算法相同，只是說法和動作不一樣 */
 const dodger=u=>['sch','ce','sup','ge'].includes(u.cls)||beast(u)&&!u.big, pwd=u=>dodger(u)?'閃躲':'招架';
-const parry=(a,d)=>d.conf||d.cls=='car'||fxv(a,'nopar')?0:curve2(RULE.parry,d.ab[2]-a.ab[2],fxv(d,'parry')), critP=(a,d)=>Math.round(curve2(RULE.critP,a.ab[2]-d.ab[2],(a.bf.crit?.[0]||0)+fxv(a,'crit'))*(1-Math.min(100,fxv(d,'critgd'))/100));
+const parry=(a,d)=>d.conf||d.cls=='car'||fxv(a,'nopar')?0:curve2(d.cls=='cav'?RULE.parryC:RULE.parry,d.ab[2]-a.ab[2],fxv(d,'parry')), critP=(a,d)=>Math.round(curve2(RULE.critP,a.ab[2]-d.ab[2],(a.bf.crit?.[0]||0)+fxv(a,'crit'))*(1-Math.min(100,fxv(d,'critgd'))/100));
 /* 寶物對物理傷害的影響 */
 const fxPhys=(a,d,far)=>{const au=Math.max(0,...live(a.side).map(m=>m!=a&&fxv(m,'aura')&&dist(m,a)<=2?fxv(m,'aura'):0));return (1+((men(d)<.3?fxv(a,'exec'):0)+(d.cls=='cav'?fxv(a,'vcav'):0)+au)/100)*(1-Math.min(60,fxv(d,'phy')+(far?fxv(d,'rgd')+(K(d).rgd||0):0))/100)};
 const eff=(u,x=u.x,y=u.y)=>at(x,y).e[K(u).i]/100;
@@ -196,8 +196,10 @@ function scorch(u){const f=burning(u.x,u.y);if(!f||fxv(u,'nofire'))return;const 
    hits：[敵軍, 撞到他之前跑了幾格]；wall：停下來時擋在面前的那一個 */
 const chgMax=u=>CHG.max(u.lv)+fxv(u,'chgl'), yellR0=u=>YELL.r(u.lv)+fxv(u,'yellr');
 let yellR=yellR0;
+/* 衝鋒進不去的地形：樹林、山地、村莊、水邊、沼澤、城樓、著火的格子。荒地是平的，可以衝過去 */
+const chgBad=(u,x,y)=>cell(x,y)!='w'&&costAt(u,x,y)!=1||'sLO'.includes(cell(x,y))||burning(x,y);
 function chgRun(u,t){if(!t||u.cls!='cav')return null;const hits=[];let end=null,p=u,wall=null,i=0;
- for(const c of lineTo(u,t,chgMax(u))){const{x,y}=c;if(!at(x,y).c||!meleeOk(p,c))break;const e=unitAt(x,y),bad=costAt(u,x,y)!=1||'sLO'.includes(cell(x,y))||burning(x,y);if(e&&e.side==u.side)break;
+ for(const c of lineTo(u,t,chgMax(u))){const{x,y}=c;if(!at(x,y).c||!meleeOk(p,c))break;const e=unitAt(x,y),bad=chgBad(u,x,y);if(e&&e.side==u.side)break;
   if(e?.air)break;if(e){hits.push([e,i]);wall??=e;if(e.big||bad||e.sub=='pike'&&!e.conf)break}else{if(bad)break;end=c;wall=null}p=c;i++}
  return end&&hits.length?{end,hits,wall}:null}
 const chgDirs=u=>DIR.map(([a,b])=>chgRun(u,{x:u.x+a,y:u.y+b})).filter(Boolean);
