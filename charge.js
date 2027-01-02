@@ -46,3 +46,8 @@ const CAI={mp:[10,16,22],add:[3,5,7],want:[18,30,42],more:[14,18,22]}, chgKeen=u
  chgPlus=u=>chgKeen(u)?CAI.add[S.diff||0]:0, chgWant=o=>chgKeen(o.u)?CAI.want[S.diff||0]+(chgHitN(o)-1)*CAI.more[S.diff||0]:0;
 function chgHitN(o){const u=o.u,X=u.x,Y=u.y;u.x=o.from.x;u.y=o.from.y;const r=chgRun(u,o.to);u.x=X;u.y=Y;return r?.hits.length||1}
 {const old=foeMake;foeMake=function(st,...z){const q=old(st,...z);if(q.cls=='cav'&&q.mmp&&st!=STAGES.s1&&st!=STAGES.m)q.mp=Math.min(q.mmp,Math.max(q.mp||0,CAI.mp[bdf||0]));return q}}
+
+/* ===== 選衝鋒時，每個會撞到的敵人頭上直接標出預計打掉多少 ===== */
+const chgEst=(u,e,n)=>Math.min(e.hp,Math.floor(dmgOf(u,e)*chgMul(u,n)));
+{const old=drawHL;drawHL=function(){old();let g=$('cdm'),h='';if(S&&sel&&!sel.side&&!busy&&tac=='chg')for(const r of aim?[chgRun(sel,aim)]:chgDirs(sel))for(const[e,n]of r?.hits||[])if(shown(e)){const d=chgEst(sel,e,n),k=d>=e.hp,x=e.x*C+(e.big?C:24),y=Math.max(e.y*C+4,13);h+=`<g transform="translate(${x} ${y})"><rect x="-24" y="-13" width="48" height="20" rx="4" fill="${k?'#8c1f14':'#1c0d0b'}" fill-opacity=".92" stroke="#ffd84a" stroke-width="1.5"/><text text-anchor="middle" y="3" font-size="16" font-weight="900" fill="${k?'#fff':'#ffd84a'}">${k?'打倒':'−'+d}</text></g>`}
+ if(!g){if(!h)return;g=document.createElementNS(SVGN,'g');g.id='cdm';g.setAttribute('pointer-events','none')}g.innerHTML=h;$('board').insertBefore(g,$('fx'))}}

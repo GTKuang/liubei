@@ -125,3 +125,4 @@ body.tu:not(.tuf) [data-a=back],body.tu #auto,body.tu #brbt,body.tu #zrow,body.t
 .stars{display:inline-block;white-space:nowrap;color:#ffcf4a;font:400 16px/1 system-ui,sans-serif;letter-spacing:1px}.stars i{font-style:normal;color:#ffe2a0;opacity:.2}
 .task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}.task .tkn{flex:1 1 auto}.task .stars{margin-left:auto;padding:0 10px}h2 .stars,h3 .stars{margin-left:10px;vertical-align:middle;font-size:18px}
 @media(max-width:600px){.task .stars{font-size:14px;letter-spacing:0;padding:0 7px}.task{flex-wrap:nowrap}.task .tkn{min-width:0}}
+.csy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.csy .cst{margin:0}#csync{min-height:38px;padding:6px 12px;font-size:15px}

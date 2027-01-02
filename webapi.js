@@ -17,9 +17,14 @@ const WEB=(()=>{const URL_=(window.LB_API||'').trim(), SK='liubei-web';let ses=n
  const inn=async d=>({json:await open1(d),ts:d.ts,dev:d.dev}), outt=async d=>({...await pack1(d.json),ts:d.ts,dev:d.dev}), meta={fromCache:false,hasPendingWrites:false};
  const fail=e=>{if(e.c=='login'){keep(null);expired=true;setTimeout(()=>window.Acct?.paint())}throw{code:e.c=='login'?'not_granted':e.c=='big'?'quota_exceeded':'unavailable'}};let expired=false;
  /* 給 cloud.js 用的資料庫外殼 */
+ let pushN=0,pushing=0,fresh=null;
  const col={doc:id=>({get:async()=>{try{const k=id.slice(3),d=(await call('pull',{token:ses?.token,k})).docs[k],v=d&&await inn(d);return {exists:!!v,data:()=>v,metadata:meta}}catch(e){fail(e)}},
-   set:async v=>{try{await call('push',{token:ses?.token,k:id.slice(3),doc:await outt(v)},document.hidden)}catch(e){fail(e)}}}),
-  onSnapshot(ok,no){let last=0,go=async()=>{if(!ses)return;last=Date.now();const me=ses.id;try{const r=await call('pull',{token:ses.token}),docs=[];for(const k in r.docs){const v=await inn(r.docs[k]);docs.push({id:'lb-'+k,data:()=>v})}if(ses?.id==me)ok({docs,metadata:meta})}catch(e){try{fail(e)}catch(x){no(x)}}};go();
-   const h=()=>{if(!document.hidden&&Date.now()-last>60000)go()};document.addEventListener('visibilitychange',h);return ()=>document.removeEventListener('visibilitychange',h)}};
+   set:async v=>{pushing++;try{await call('push',{token:ses?.token,k:id.slice(3),doc:await outt(v)},document.hidden)}catch(e){fail(e)}finally{pushing--;pushN++}}}),
+  refresh:()=>fresh?.()??Promise.resolve(),
+  /* 什麼時候問雲端：打開頁面、切回這一頁或這個視窗、打開存讀檔、按繼續遊戲；停在標題或大地圖時每分鐘一次 */
+  onSnapshot(ok,no){let last=0,run=null,off=false;
+   const go=()=>run??=(async()=>{if(!ses||off)return;last=Date.now();const me=ses.id;try{for(let i=0;i<3;i++){const n=pushN,r=await call('pull',{token:ses.token}),docs=[];for(const k in r.docs){const v=await inn(r.docs[k]);docs.push({id:'lb-'+k,data:()=>v})}if(off||ses?.id!=me)return;if(n!=pushN||pushing){await new Promise(r=>setTimeout(r,1200));continue}/* 問的時候剛好有上傳，拿到的可能是舊的，重問 */ok({docs,metadata:meta});return}}catch(e){try{fail(e)}catch(x){no(x)}}})().finally(()=>{run=null});
+   const h=()=>{if(!document.hidden&&Date.now()-last>8000)go()},t=setInterval(()=>{if(!document.hidden&&Date.now()-last>60000&&(scene=='title'||scene=='map'&&!busy))go()},15000);
+   fresh=go;go();document.addEventListener('visibilitychange',h);addEventListener('focus',h);addEventListener('online',h);return ()=>{off=true;fresh=null;clearInterval(t);document.removeEventListener('visibilitychange',h);removeEventListener('focus',h);removeEventListener('online',h)}}};
  window.claude={use:async n=>n=='db'?{collection:()=>col}:n=='user'?{id:async()=>URL_&&ses?ses.id:null}:null};
  return {call,hash,keep,get ses(){return ses},get cid(){return cid},on:!!URL_,off:()=>!URL_?'雲端存檔還沒開放，進度只存在這台裝置。':expired?'登入已經過期，請重新登入，進度才會繼續同步。':'還沒登入，進度只存在這台裝置。登入後，換手機或電腦都能接著玩。'}})();

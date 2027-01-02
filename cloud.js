@@ -3,14 +3,14 @@
  每一格記住「上次同步的版本」base：只有一邊變過就用新的那邊，兩邊都變過就問玩家，不會自動蓋掉 ===== */
 const Cloud=(()=>{
  const SL=['auto','1','2','3'], NM={auto:'自動存檔',1:'存檔一',2:'存檔二',3:'存檔三'}, BK='liubei-new2-base';
- let col=null,st='wait',when='',seen={},base={},timer={},flying={},first={},asking=false,lastRead=0,queue=new Set(),mem=null,stop=null;
+ let col=null,st='wait',when='',seen={},base={},timer={},flying={},first={},asking=false,lastRead=0,pulling=false,queue=new Set(),mem=null,stop=null;
  try{base=JSON.parse(localStorage.getItem(BK))||{}}catch{}
  const setBase=(k,ts)=>{base[k]=ts;try{localStorage.setItem(BK,JSON.stringify(base))}catch{}};
  const dev=()=>/iPad|Tablet/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)?'平板':/Mobi|Android|iPhone/.test(navigator.userAgent)?'手機':'電腦';
  const now=()=>{const d=new Date();return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
- const TXT={wait:()=>'雲端存檔：連線中…',on:()=>`雲端存檔已開啟${when?`，${when} 同步`:''}`,busy:()=>'雲端存檔：上傳中…',off:()=>typeof WEB!='undefined'?WEB.off():'雲端存檔沒有開啟，進度只存在這台裝置。請先登入 Claude，再打開這一頁。',err:()=>'雲端暫時連不上，進度先存在這台，連上後會補傳。',full:()=>typeof WEB!='undefined'&&!WEB.ses?WEB.off():'雲端不接受這次存檔，進度只存在這台裝置。'};
+ const TXT={wait:()=>'雲端存檔：連線中…',on:()=>`雲端存檔已開啟${when?`，${when} 同步`:''}`,busy:()=>'雲端存檔：上傳中，先別關掉…',off:()=>typeof WEB!='undefined'?WEB.off():'雲端存檔沒有開啟，進度只存在這台裝置。請先登入 Claude，再打開這一頁。',err:()=>'雲端暫時連不上，進度先存在這台，連上後會補傳。',full:()=>typeof WEB!='undefined'&&!WEB.ses?WEB.off():'雲端不接受這次存檔，進度只存在這台裝置。'};
  function paint(){for(const id of['cst','cst2'])if($(id)){$(id).textContent=TXT[st]();$(id).dataset.st=st}
-  const a=store().auto;$('tgo').hidden=!a&&st!='wait';$('tgo').disabled=st=='wait';$('tgo').textContent=st=='wait'?'讀取雲端進度…':'繼續遊戲';if(!$('files').hidden)drawFiles($('fnote').textContent)}
+  const a=store().auto;$('tgo').hidden=!a&&st!='wait';$('tgo').disabled=st=='wait';$('tgo').textContent=st=='wait'?'讀取雲端進度…':'繼續遊戲';$('csync').hidden=!(col?.refresh);$('csync').disabled=pulling||st=='busy';$('csync').textContent=pulling?'同步中…':'立即同步';if(!$('files').hidden)drawFiles($('fnote').textContent)}
  const go=s=>{st=s;paint()};
  const local=k=>store()[k], write=(k,v)=>{put(k,v,1)};
  const parse=d=>{try{const v=JSON.parse(d.json);return v&&v.P?{...v,ts:d.ts,dev:d.dev}:null}catch{return null}};
@@ -34,7 +34,9 @@ const Cloud=(()=>{
  const achUp=()=>{if(!col)return;clearTimeout(achT);achT=setTimeout(async()=>{try{const s=await col.doc('lb-ach').get();if(s.metadata.fromCache)return;let o={};try{o=JSON.parse(s.exists?s.data().json:'{}')}catch{}if(achMerge(o))await col.doc('lb-ach').set({json:JSON.stringify(ACHV),ts:Date.now()})}catch{}},1500)};
  /* 上傳：同一格一次只傳一個，傳的時候又變了就再傳一次 */
  async function push(k){if(!col||queue.has(k)&&asking)return;if(flying[k]){flying[k]=2;return}const v=local(k);if(!v||v.ts===base[k])return;flying[k]=1;go('busy');
-  try{if(Date.now()-lastRead>20000){const s=await col.doc('lb-'+k).get();if(s.metadata.fromCache)throw{code:'unavailable'};lastRead=Date.now();seen[k]=s.exists?parse(s.data()):null;if(seen[k]&&seen[k].ts!==base[k]&&seen[k].ts!==v.ts){flying[k]=0;go('on');return check(k)}}
+  /* 手機切走時只剩一瞬間，來不及先問再傳：剛才問過雲端、而且沒有別台的新進度，就直接傳 */
+  const rush=document.hidden&&Date.now()-lastRead<36e5&&(!seen[k]||seen[k].ts===base[k]);
+  try{if(Date.now()-lastRead>4000&&!rush){const s=await col.doc('lb-'+k).get();if(s.metadata.fromCache)throw{code:'unavailable'};lastRead=Date.now();seen[k]=s.exists?parse(s.data()):null;if(seen[k]&&seen[k].ts!==base[k]&&seen[k].ts!==v.ts){flying[k]=0;go('on');return check(k)}}
    const json=JSON.stringify({...v,dev:undefined});await col.doc('lb-'+k).set({json,ts:v.ts,dev:dev()});seen[k]={...v,dev:dev()};setBase(k,v.ts);when=now();const again=flying[k]==2||local(k).ts!==v.ts;flying[k]=0;go('on');if(again)dirty(k)}
   catch(e){flying[k]=0;const bad=['invalid_argument','quota_exceeded','not_granted','capability_disabled','capability_removed'].includes(e?.code);go(bad?'full':'err');if(!bad)dirty(k,20000)}}
  function dirty(k,ms=2500){if(!col||k=='old')return;const n=Date.now();first[k]??=n;clearTimeout(timer[k]);timer[k]=setTimeout(()=>{first[k]=undefined;timer[k]=0;push(k)},Math.max(0,ms<20000?Math.min(ms,first[k]+12000-n):ms))}
@@ -45,8 +47,11 @@ const Cloud=(()=>{
   let db=null,id=null;try{const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;id=u&&await u.id()}catch{}
   if(!db||!id){clearTimeout(quit);return go('off')}
   col=db.collection('data/users/'+id);
-  stop=col.onSnapshot(q=>{if(q.metadata.fromCache||q.metadata.hasPendingWrites)return;clearTimeout(quit);lastRead=Date.now();const n={};for(const d of q.docs)if(d.id.startsWith('lb-'))n[d.id.slice(3)]=parse(d.data());seen=n;achIn(q.docs.find(d=>d.id=='lb-ach')?.data());if(st!='busy'){when=now();st='on'}for(const k of SL)if(!flying[k])check(k);paint()},()=>{clearTimeout(quit);col=null;go('err')})}
+  stop=col.onSnapshot(q=>{if(q.metadata.fromCache||q.metadata.hasPendingWrites)return;clearTimeout(quit);lastRead=Date.now();const n={};for(const d of q.docs)if(d.id.startsWith('lb-'))n[d.id.slice(3)]=parse(d.data());seen=n;achIn(q.docs.find(d=>d.id=='lb-ach')?.data());if(st!='busy'){when=now();st='on'}for(const k of SL)if(!flying[k])check(k);paint()},e=>{clearTimeout(quit);/* 暫時連不上，不要就此斷線，下次再試 */if(!col?.refresh||e?.code=='not_granted')col=null;go(e?.code=='not_granted'?'off':'err')})}
  addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
  /* 正式版換帳號時重新連線；換成別的帳號，舊的比對紀錄就不能用 */
  const again=fresh=>{try{stop?.()}catch{}stop=null;col=null;for(const k in timer)clearTimeout(timer[k]);timer={};first={};flying={};seen={};lastRead=0;queue.clear();if(fresh){base={};try{localStorage.removeItem(BK)}catch{}}st='wait';paint();return start()};
- return {again,ach:achUp,start,dirty,flush,paint,get st(){return st}}})();
+ /* 手動存檔馬上傳；pull 立刻問一次雲端 */
+ const now1=k=>{if(!col||k=='old')return;clearTimeout(timer[k]);timer[k]=0;first[k]=undefined;push(k)};
+ const pull=async()=>{if(!col?.refresh||pulling)return;pulling=true;paint();try{await col.refresh()}finally{pulling=false;paint()}};
+ return {now:now1,pull,get live(){return !!col?.refresh},again,ach:achUp,start,dirty,flush,paint,get st(){return st}}})();
