@@ -65,7 +65,7 @@ const sick=u=>u.conf||u.mix||u.psn||u.seal||u.slow||u.brn||u.bld;
 /* 策士 15 級前的法術都能學；軍師、軍醫只留對方最基本的一級法術。威力：本行 1，策士計策九成、治療八成，非本行七成 */
 const PROMO=15, usable=(cls,k)=>{const s=SP[k];return s?.wx?['ce','sch','sup'].includes(cls):s?.w=='ge'?cls=='ge':!!s&&(!!s.any||s.w==cls||cls=='kin'||(cls=='ren'||cls=='sch')&&s.lv<PROMO||(cls=='ce'||cls=='sup')&&s.lv==1)}, spMul=(cls,k)=>SP[k].w==cls?1:cls=='ren'||cls=='kin'?SP[k].heal?.85:.9:cls=='sch'?SP[k].heal?.8:.9:.7;
 const BUFF={atk:['攻','物理攻擊傷害','#c8522a'],def:['守','受到的物理傷害減少','#2f6fae'],crit:['銳','暴擊率','#b08a1c'],mv:['速','移動力','#4a7a3a']}, bfTxt=(k,v)=>`${BUFF[k][1]}${k=='def'?'':'加'} ${v}${k=='mv'?'':'%'}`;
-let spTxt=k=>{const s=SP[k];return `${['單體','十字範圍','九宮格範圍'][s.r]}，MP ${s.mp}。${s.el=='out'?'撲滅範圍內的火，2 回合內燒不起來。沒有著火的地方也可以先潑水':s.buff?`${bfTxt(s.buff,s.v)}，${s.t||3} 回合${s.far?`，施法距離多 ${s.far} 格`:''}${s.r?'，範圍內只對我軍有效':''}`:s.clean?'解除混亂、偽報、中毒、灼燒、流血、封計、遲緩；從混亂恢復的人可以馬上行動':s.heal?`救回傷兵，威力 ${s.c}${s.r?'，範圍內只對我軍有效':''}`:SPST[s.el]?SPST[s.el].d:`威力 ${s.c}${s.el=='water'?'，施法的人要站在水邊，會澆熄範圍內的火':s.el=='rock'?'，目標要在丘陵上或山邊':'，可能讓地面起火，也能對空地放，目標在樹林裡威力加二成'}`}`};
+let spTxt=k=>{const s=SP[k];return `${['單體','十字範圍','九宮格範圍'][s.r]}，MP ${s.mp}。${s.el=='out'?'撲滅範圍內的火，2 回合內燒不起來。沒有著火的地方也可以先潑水':s.buff?`${bfTxt(s.buff,s.v)}，${s.t||3} 回合${s.far?`，施法距離多 ${s.far} 格`:''}${s.r?'，範圍內只對我軍有效':''}`:s.clean?'解除混亂、偽報、中毒、灼燒、流血、封計、遲緩；從混亂恢復的人可以馬上行動':s.heal?`救回傷兵，威力 ${s.c}${s.r?'，範圍內只對我軍有效':''}`:SPST[s.el]?SPST[s.el].d:`威力 ${s.c}${s.el=='water'?'，施法的人要站在水邊，會澆熄範圍內的火':s.el=='rock'?'，目標要在丘陵上或山邊':'，目標要在草地、樹林、村莊或據點上，可能讓地面起火。在樹林裡威力加二成'}`}`};
 /* 人物與關卡 */
 {const c=CLS.cav,copy=(k,o)=>CLS[k]={...c,...o};for(const k in KIND2)copy(k,{n:KIND2[k].n[0],i:KIND2[k].i,sp:KIND2[k].sp?['x']:undefined,g:'AAAAA'});
  const kind={lb:'ren',gy:'cav',zf:'cav',jy:'sup',zhouc:'inf',yany:'arc',xshu:'ce',liuye:'car',cyz:'inf',dm:'inf',yz:'inf',hzh:'arc',sz:'arc',gs:'cav',tangz:'ce',mayy:'sup',zjg:'cav',yg:'inf',tk:'inf',sj2:'arc',gj:'ce',fj:'sup'};
@@ -96,7 +96,7 @@ const YELL={n:'叫陣',r:lv=>lv>=10?3:2,mp:18,cut:.25,hit:d=>Math.round(clip(85-
 
 /* ===== 騎兵「衝鋒」、弓兵「火箭」 ===== */
 const CHG={n:'衝鋒',max:lv=>lv>=10?7:5,mul:.7,per:.1,mp:22}, FAR={n:'火箭',mul:.8,mp:20,ign:lv=>lv>=10?20:0};
-const TACS={inf:(lv,n)=>`戰法「叫陣」：${n||YELL.r(lv)} 格內的敵軍只能攻擊他`,cav:(lv,n)=>`戰法「衝鋒」：移動前後都能用，沿直線一直衝 ${n||CHG.max(lv)} 格，路上的敵軍全部受到攻擊。威力從 ${CHG.mul*100}% 起，每多跑一格加 ${CHG.per*100}%`,arc:lv=>`戰法「火箭」：傷害八成，可能讓那一格起火${lv>=10?'，起火率加 20%':''}`};
+const TACS={inf:(lv,n)=>`戰法「叫陣」：${n||YELL.r(lv)} 格內的敵軍只能攻擊他`,cav:(lv,n)=>`戰法「衝鋒」：移動前後都能用，沿直線一直衝 ${n||CHG.max(lv)} 格，路上的敵軍全部受到攻擊。威力從 ${CHG.mul*100}% 起，每多跑一格加 ${CHG.per*100}%`,arc:lv=>`戰法「火箭」：傷害八成，目標要在草地、樹林、村莊或據點上，可能讓那一格起火${lv>=10?'，起火率加 20%':''}`};
 /* ===== 火與風 =====
  FLAME：地形 → ig 被火攻擊時的起火率、sp 火勢蔓延過來的機率、t 燒幾回合、hurt 每回合損失兵力上限的比例。沒列到的地形（河、橋、城）不會起火 */
 const FLAME={t:{ig:75,sp:60,t:3,hurt:.12},g:{ig:40,sp:24,t:2,hurt:.08},p:{ig:15,sp:8,t:2,hurt:.08},w:{ig:8,sp:4,t:1,hurt:.08},m:{ig:20,sp:12,t:2,hurt:.08},v:{ig:30,sp:20,t:2,hurt:.08},k:{ig:30,sp:20,t:2,hurt:.08},D:{ig:30,sp:20,t:2,hurt:.08},G:{ig:40,sp:25,t:2,hurt:.08}};

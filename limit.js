@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 回合快用完的提醒：剩 LMT 回合（含這回合）時有人說一次，最後一回合再提醒一次；上面的回合數變紅 ===== */
 const LMT=3;
-STAGES.s1.max=18;
+STAGES.s1.max=22;
 const lmtLeft=()=>S&&S.phase!='over'&&S.stage!='arena'&&!S.dl&&ST()?.max?ST().max-S.turn+1:99;
 const lmtSay=n=>{const s=ST(),l=n==1;
  if(s.stand)return l?'最後一回合了！撐過去就贏了！':`再撐 ${n} 回合，敵軍就會退兵！大家頂住！`;

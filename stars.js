@@ -9,3 +9,7 @@ const STARS={
  yw:4};
 const starOf=id=>{const s=STAGES[id];return s?.story?0:STARS[id]||(s?.kind=='den'?s.big?3:2:0)},
  starH=id=>{const n=starOf(id);return n?`<span class="stars" role="img" aria-label="難度 ${n} 顆星，最多 5 顆">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:''};
+
+/* 選了火計或火箭，卻點到站在黃土、石地上的敵軍：告訴玩家為什麼不行 */
+{const old=tap;tap=async function(x,y){const a=sel,e=!busy&&S&&S.phase=='player'&&unitAt(x,y),f=spell?SP[spell]?.el=='fire':tac=='far';
+ const no=f&&a&&e?.side&&shown(e)&&!fireOk(e)&&(spell?dist(a,e)<=srOf(a,spell):can(a,e));const r=await old(x,y);if(no){pop(e,'這裡燒不起來','#ffcf8a');window.Snd?.fx('tick')}return r}}
