@@ -3,7 +3,7 @@
  只看地形和擋路的人，不管他想衝誰；步兵卡位會讓他停下來，起跑的位置就少了 */
 function chgZone(u){const o=new Set(),red=new Set(),L=chgMax(u);for(const n of paths(u).values()){red.add(key(n.x,n.y));if(n.pass)continue;for(const[a,b]of DIR){let p=n;for(let i=1;i<=L;i++){const x=n.x+a*i,y=n.y+b*i;if(x<0||y<0||x>=W||y>=H)break;const c={x,y};if(!at(x,y).c||!meleeOk(p,c))break;const e=unitAt(x,y),bad=costAt(u,x,y)!=1||'sLO'.includes(cell(x,y))||burning(x,y);if(e&&e!=u&&e.side==u.side)break;o.add(key(x,y));if(bad||e&&e.sub=='pike'&&!e.conf)break;p=c}}}
  for(const k of red)o.delete(k);return o}
-const chgSoon=u=>u.side&&u.cls=='cav'&&!u.seal&&!u.post&&u.mp+(S.turn>1?RULE.mpBack(u.ab[4])+fxv(u,'mpr'):0)>=tcost(u);
+const chgSoon=u=>u.side&&u.cls=='cav'&&!u.seal&&!u.post&&u.mp+(S.turn>1?RULE.mpBack(u.ab[4])+fxv(u,'mpr')+chgPlus(u):0)>=tcost(u);
 {let memo='',cells=null;const old=drawHL;drawHL=function(){old();if(!S||!sel||!sel.side||!reach||mode=='act'||mode=='aim'||!shown(sel)||!chgSoon(sel))return;
  const k=[S.stage,S.turn,sel.id,S.units.map(u=>u.hp>0?u.x+','+u.y:'').join(';')].join('|');if(k!=memo){memo=k;cells=chgZone(sel)}
  $('hl').insertAdjacentHTML('beforeend',[...cells].map(c=>{const x=c%W,y=Math.floor(c/W);return `<rect x="${x*C+4}" y="${y*C+4}" width="40" height="40" rx="4" fill="#f0a020" fill-opacity=".16" stroke="#ffb02e" stroke-width="2.5" stroke-dasharray="6 5"/>`}).join(''))}}
@@ -39,3 +39,10 @@ async function chgShow(){const h=fxHold,F=chgFx;fxHold=null;chgFx=null;if(!h||sp
  /* 同一格有好幾個字的，後面的晚一點再跳 */
  const n={},row=[...new Set(h.p.map(q=>q.x+','+q.y))].map(k=>k.split(',').map(Number)).sort((a,b)=>a[0]-b[0]);let mx=0;for(const q of h.p){const k=q.x+','+q.y,i=n[k]=(n[k]??-1)+1,o=F?.dy?0:row.findIndex(c=>c+''==k)%2*.58;mx=Math.max(mx,i);const go=()=>{pop({...q,y:o?Math.max(q.y-o,.05):q.y+(row.length>1&&!F?.dy?.12:0)},q.t,q.c);if(/\d/.test(q.t)||q.cr){const e=$('fx').lastElementChild?.querySelector('.pop');e?.classList.add('cr');if(!q.cr)e?.classList.add('chp')}};i?setTimeout(go,i*330/s):go()}
  drawInfo();await sleep(CHF.show+Math.min(mx,3)*330)}
+
+/* ===== 敵軍騎兵愛衝鋒：一上場就有 MP、回得比較快，能衝就衝，撞得到越多人越想衝。[普通,困難,修羅]
+ 1A 是熱身關、1D 是比武、單挑另外算，都不套用 */
+const CAI={mp:[10,16,22],add:[3,5,7],want:[18,30,42],more:[14,18,22]}, chgKeen=u=>!!(S&&u.side&&u.cls=='cav'&&!S.dl&&!['s1','m','tut'].includes(S.stage)),
+ chgPlus=u=>chgKeen(u)?CAI.add[S.diff||0]:0, chgWant=o=>chgKeen(o.u)?CAI.want[S.diff||0]+(chgHitN(o)-1)*CAI.more[S.diff||0]:0;
+function chgHitN(o){const u=o.u,X=u.x,Y=u.y;u.x=o.from.x;u.y=o.from.y;const r=chgRun(u,o.to);u.x=X;u.y=Y;return r?.hits.length||1}
+{const old=foeMake;foeMake=function(st,...z){const q=old(st,...z);if(q.cls=='cav'&&q.mmp&&st!=STAGES.s1&&st!=STAGES.m)q.mp=Math.min(q.mmp,Math.max(q.mp||0,CAI.mp[bdf||0]));return q}}

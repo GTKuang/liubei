@@ -104,7 +104,8 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 #talk{overflow:hidden;align-items:end;grid-template-rows:minmax(0,1fr)}
 #talk>div{max-height:100%;margin-bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:0}
 @media(min-height:700px){#talk{padding-bottom:max(16px,5vh)}}
-#talk .row{position:sticky;bottom:0;margin:0 -24px;padding:10px 24px 18px;background:linear-gradient(180deg,#e9d2a400,#e9d2a4 14px)}
+#talk .row{position:sticky;bottom:0;padding:10px 0 18px}
+#talk .scr .row{background:linear-gradient(180deg,#e9d2a400,#e9d2a4 14px)}
 /* ----- 教學關卡 ----- */
 #tut{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;color:#3a1a0e;background:linear-gradient(180deg,#f8ecd0,#e6cc9b);border-bottom:2px solid #c79c55}#tut[hidden]{display:none}
 #tut>div>*{min-width:0}#tut svg{width:58px;height:58px;border:2px solid #c79c55;border-radius:2px;background:#d9b483}

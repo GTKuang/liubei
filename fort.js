@@ -21,7 +21,7 @@ TWGO.fort=s=>{const b=s.foe[0],c=s.cap,nArc=c<6?3:c<8?4:5,nOut=c<6?2:3,cls=k=>PE
  s.foe=[[b[0],3,6,inn(b[3]&&{dl:b[3].dl,hpx:b[3].hpx})],...[[9,4],[9,8],[9,5],[9,9],[8,3]].slice(0,nArc).map((p,i)=>[arcs[i],...p,inn({dl:-1,hpx:c<6?.5:.6})]),[pk('inf'),9,6,inn({dl:0,hpx:.9})],
   ...[['inf',14,5],['inf',14,8],['cav',15,6]].slice(3-nOut).map(([q,x,y])=>[pk(q),x,y,{dl:0,hold:4,hpx:c<6?.7:.85}])];
  delete s.def;delete s.gate;s.field='木造山寨';s.max=18;s.fort={x:11};
- s.pre=[['','山坳裡立著一圈木牆，牆後站滿了弓兵。寨門關得緊緊的。'],['jy','走近木牆四格以內，就會被亂箭招呼。步兵有盾，能少受一半的傷。'],['jy','不過你們看，他們把糧草全堆在木牆邊。拿火計或火箭去點，整座寨子都要燒起來！'],['lb','寨子一燒，他們就待不住了。先想好在哪裡等他們。']]};
+ s.pre=[['','山坳裡立著一圈木牆，牆後站滿了弓兵。寨門關得緊緊的。'],['jy','走近木牆四格以內，牆後的弓兵就會一起放箭。\n步兵拿著盾牌，中箭只受一半的傷。讓步兵走前面，其他人先別靠近。'],['jy','不過你們看，他們把糧草全堆在木牆邊。拿火計或火箭去點，整座寨子都要燒起來！'],['lb','寨子一燒，他們就待不住了。先想好在哪裡等他們。']]};
 {const old=denStage;denStage=function(id){const s=old(id);if(s.fort)TIPS['d_'+id]='木寨不好硬闖。帶上會火計的人，或是弓兵，火箭也點得著糧草。';return s}}
 {const old=build;build=function(id,t){const s=old(id,t);if(STAGES[id].fort)for(const u of s.units)if(u.side&&STAGES[id].foe.find(f=>f[0]==u.id)?.[3]?.ft)u.ft=1;return s}}
 /* 隊上沒人會放火：開戰前說清楚 */
