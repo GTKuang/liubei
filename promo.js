@@ -19,7 +19,7 @@ async function ultGo(u,t){const U=ULT[u.sub],l=ultHits(u,t);u.mp-=ultCost(u);u.u
  else if(u.sub=='kin'){for(const m of live(u.side))if(dist(m,u)<=3){const n=cureMen(m,m.inj*.5);m.conf=m.mix=m.psn=m.seal=m.slow=0;pop(m,n?'+'+n:'解除','#8df0ae');if(n)say(`${m.name} 有 ${n} 名傷兵歸隊`)}gain(u,{lv:u.lv},false);await sleep(500)}
  else if(u.sub=='ram'){const o=obsOf(u).sort((a,b)=>'XWx'.indexOf(a.k)-'XWx'.indexOf(b.k))[0];harm(o,9999,`${u.name} 撞毀`);for(const e of live(1-u.side))if(Math.max(Math.abs(e.x-o.x),Math.abs(e.y-o.y))<=1&&!e.conf&&!has(e,3)&&roll(e.boss?25:50)){e.conf=2;pop(e,'混亂','#d6a5ff');say(`${e.name} 陷入混亂`)}gain(u,{lv:u.lv},false);await sleep(500)}
  else if(u.sub=='lcv'){u.dbl=1;pop(u,'疾風','#ffe27a');say(`${u.name} 快如疾風，這回合可以行動兩次`);await sleep(400)}
- else if(u.sub=='icv'){const r=trample(u,t);for(const e of r.hits){await strike(u,e,{mul:U.mul,tag:'踏過'});if(e.hp>0&&!e.conf&&!has(e,3)&&roll(e.boss?25:50)){e.conf=2;pop(e,'混亂','#d6a5ff');say(`${e.name} 陷入混亂`)}gain(u,e,e.hp<=0)}if(u.hp>0){u.x=r.end.x;u.y=r.end.y}if(speed<50)drawUnits();await sleep(300)}
+ else if(u.sub=='icv'){const r=trample(u,t);if(speed<50)await chgDash(u,r.end,r.hits);for(const e of r.hits){await strike(u,e,{mul:U.mul,tag:'踏過'});if(e.hp>0&&!e.conf&&!has(e,3)&&roll(e.boss?25:50)){e.conf=2;pop(e,'混亂','#d6a5ff');say(`${e.name} 陷入混亂`)}gain(u,e,e.hp<=0)}if(u.hp>0){u.x=r.end.x;u.y=r.end.y}if(fxHold)await chgShow();if(speed<50)drawUnits();await sleep(300)}
  else if(u.sub=='cbw'){const e=l[0];for(let i=0;i<4&&e.hp>0&&u.hp>0;i++)await strike(u,e,{mul:U.mul,tag:`第${'一二三四'[i]}箭射中`});gain(u,e,e.hp<=0)}
  else await volley(u,l,U.mul,u.sub=='pike'?'橫掃':u.sub=='treb'?'巨石砸中':'箭雨射中')}
 /* 畫範圍：[x, y, 會不會打到] */

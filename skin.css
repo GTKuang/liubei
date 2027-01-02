@@ -105,3 +105,19 @@ body[data-scene=battle] header{border-bottom:1px solid var(--brz);background:lin
 #talk>div{max-height:100%;margin-bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:0}
 @media(min-height:700px){#talk{padding-bottom:max(16px,5vh)}}
 #talk .row{position:sticky;bottom:0;margin:0 -24px;padding:10px 24px 18px;background:linear-gradient(180deg,#e9d2a400,#e9d2a4 14px)}
+/* ----- 教學關卡 ----- */
+#tut{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;color:#3a1a0e;background:linear-gradient(180deg,#f8ecd0,#e6cc9b);border-bottom:2px solid #c79c55}#tut[hidden]{display:none}
+#tut>div>*{min-width:0}#tut svg{width:58px;height:58px;border:2px solid #c79c55;border-radius:2px;background:#d9b483}
+#tut .tuh{display:flex;justify-content:space-between;align-items:center;gap:8px}#tut .tuh b{font:900 16px/1.3 var(--serif);color:#8c1f14}
+#tut p{margin:5px 0 0;font-size:17px;line-height:1.55;min-height:3.1em}#tut p b{color:#a02416}
+#tusk{min-height:34px;padding:4px 10px;font-size:13.5px;color:#5a3320;background:transparent;box-shadow:inset 0 0 0 1px #a87f42;text-shadow:none;white-space:nowrap}
+#tugo{margin-top:8px;color:#fff1d0;background:linear-gradient(180deg,#c43525,#86190f)}
+#tut.no{animation:tuno .36s}@keyframes tuno{25%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.tur{fill:#ffe27a;fill-opacity:.06;stroke:#ffe27a;stroke-width:4;animation:tur .7s ease-in-out infinite alternate}@keyframes tur{to{fill-opacity:.22;stroke:#fff}}
+.tua{fill:#ffe27a;stroke:#5a1208;stroke-width:2.5;animation:tua .5s ease-in-out infinite alternate}@keyframes tua{to{transform:translateY(-6px)}}
+#act button.tuhot{outline:4px solid #ffe27a;outline-offset:1px;animation:tuhot .7s ease-in-out infinite alternate}@keyframes tuhot{to{outline-color:#fff;box-shadow:0 0 18px #ffe27a}}
+body[data-scene=battle].tu header{flex-wrap:nowrap}body[data-scene=battle].tu .tools{width:auto;flex:none;margin-left:auto}@media(max-width:600px){body.tu header h1{display:none}}
+body.tu:not(.tuf) #act>p,body.tu:not(.tuf) #act .tcards:has([data-a=tg]),body.tun #act{display:none}
+body.tu:not(.tuf) [data-a=back],body.tu #auto,body.tu #brbt,body.tu #zrow,body.tu #quit,body.tu #saveb,body.tu:not(.tuf) #end,body.tu:not(.tuf) [data-a=undo],body.tu:not(.tuf) [data-next],body.tu #wind{display:none!important}
+@media(prefers-reduced-motion:reduce){.tur,.tua,#act button.tuhot,#tut.no{animation:none}}
+#board .pop.cr.chp{font-size:27px;stroke-width:6px}
