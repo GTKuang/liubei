@@ -91,9 +91,21 @@ async function rockGo(){const z=S.rz;S.rz=null;if(!z)return false;window.Snd?.fx
 const grains=()=>S.ev.gr??=ST().grain.map(([x,y])=>({x,y,b:0})), burnt=()=>ST()?.grain?grains().filter(g=>g.b).length:0;
 function burnG(g,u){g.b=1;forceFire(g.x,g.y);for(const[a,b]of DIR)if(Math.random()<.6&&FLAME[MAP[g.y+b]?.[g.x+a]])forceFire(g.x+a,g.y+b);pop(u||{x:g.x,y:g.y,hp:1},'糧倉燒了','#ffb04a');say(`${u?u.name+' 點燃':'火燒到'}糧倉，${grains().length-burnt()?`還有 ${grains().length-burnt()} 座`:'三座全毀了'}`);if(speed<50){window.Snd?.fx('fire');drawHL();drawOb()}}
 {const o=dmgOf,p=spDmg;dmgOf=(a,d,...x)=>{const n=o(a,d,...x);return S&&a.side&&ST()?.grain?Math.max(5,Math.floor(n*(1-RW.grain.cut*burnt()))):n};spDmg=(a,d,k)=>{const n=p(a,d,k);return n&&S&&a.side&&ST()?.grain?Math.max(5,Math.floor(n*(1-RW.grain.cut*burnt()))):n}}
+/* 代打（和自動測試）：派人開寶箱；開始崩塌以後，拿寶物的人先往出口跑，其他人斷後，附近沒有敵人就一起走 */
+async function tombAI(){const near=(u,g)=>{const F=field(u,g);return [...paths(u).values()].filter(n=>!n.pass&&!(u.mv1&&n.c)).sort((a,b)=>(F.get(key(a.x,a.y))??1e9)-(F.get(key(b.x,b.y))??1e9)||a.c-b.c)[0]};
+ const go=async(u,g)=>{const n=near(u,g);if(!n)return false;if(speed<50){look=u.id;focusOn(u.x,u.y)}if(n.c)await walk(u,n);land(u);if(await check())return true;
+  if(u.hp>0&&!u.at1){const t=live(1).filter(e=>can(u,e)).sort((a,b)=>dmgOf(u,b)/b.hp-dmgOf(u,a)/a.hp)[0];if(t&&men(u)>.4)await battle(u,t)}u.acted=true;return await check()};
+ const ok=u=>u.hp>0&&!u.acted&&!u.conf&&!u.mix;
+ if(S.ev.fall){const out=tombOut(),exit=u=>out.filter(([x,y])=>{const v=unitAt(x,y);return !v||v==u}).map(([x,y])=>({x,y})).sort((a,b)=>{const d=c=>field(u,c).get(key(u.x,u.y))??1e9;return d(a)-d(b)})[0];
+  for(const u of live(0).sort((a,b)=>!!b.bear-!!a.bear||a.x-b.x)){if(aHalt())return true;if(!ok(u))continue;if(!u.bear&&u.x<tombFall()-8&&live(1).some(e=>dist(e,u)<=mvOf(u)+2))continue;
+   if(u.x<=1&&!u.bear){continue}const g=exit(u);if(g&&await go(u,g))return true}return S.phase=='over'}
+ const used=new Set();for(const c of S.chest.filter(c=>!c.open&&!c.lost)){if(aHalt())return true;const u=live(0).filter(u=>ok(u)&&!used.has(u.id)).map(u=>[field(u,c).get(key(u.x,u.y))??1e9,u]).sort((a,b)=>a[0]-b[0]||(a[1]==hero())-(b[1]==hero()))[0];if(!u||u[0]>=1e9)continue;
+  /* 太遠又還有很多敵人，先一起打，不要一個人衝 */
+  if(u[0]>mvOf(u[1])&&live(1).some(e=>dist(e,u[1])<=6)&&S.turn<14)continue;used.add(u[1].id);if(await go(u[1],c))return true}
+ return false}
 /* ===== 接進回合 ===== */
 {const old=team;team=async function(side){const st=S&&ST();if(!st)return old(side);
- if(side==0&&speed>40&&st.tomb){for(const u of live(0)){if(u.acted||u.conf)continue;const cs=[...paths(u).values()].filter(n=>!n.pass);let g=null;if(S.ev.fall&&(u.bear||tombFall()<90)&&u.bear)g={x:0,y:7};else{const c=S.chest.find(c=>!c.open&&live(0).filter(v=>v.hp>0).sort((a,b)=>field(a,c).get(key(a.x,a.y))-field(b,c).get(key(b.x,b.y)))[0]==u);if(c&&(c.x<8||S.turn>3))g=c}if(!g)continue;const F=field(u,g),n=cs.sort((a,b)=>(F.get(key(a.x,a.y))??1e9)-(F.get(key(b.x,b.y))??1e9))[0];if(n){await walk(u,n);land(u);if(await check())return;if(u.bear&&S.ev.fall||n.x==g.x&&n.y==g.y)u.acted=true}}}
+ if(side==0&&st.tomb&&(speed>40||autoRun)&&await tombAI())return;
  if(side==0&&speed>40&&st.grain){for(const u of live(0)){if(u.acted||u.conf||u.id=='lb')continue;const n=[...paths(u).values()].find(n=>!n.pass&&grains().some(g=>!g.b&&g.x==n.x&&g.y==n.y));if(n){await walk(u,n);land(u);u.acted=true;break}}}
  if(side==1){if(P&&speed<50&&(st.lvp||st.skirm||st.tomb||st.rock||st.grain))(P.met??={})[S.stage]=1;S.ev.lvN=0;S.ev.lvG2=S.ev.lvG;if(st.lvp)await lvRush();if(st.lvc){S.rz=null;const u=get('lvb');if(u&&u.hp>0&&!u.conf&&!u.mix&&await lvSkill(u))return}if(S.rz?.k=='lv'){const u=get('lvb');if(u&&u.hp>0&&!u.conf){if(await lvCharge(u))return}else S.rz=null}if(S.rz?.k=='rock'){if(rockU()?.hp>0){if(await rockGo())return}else S.rz=null}}
  const r=await old(side);if(side==1&&st.lvc&&S){lvFree(get('lvb'));if(S.ev.lvG2)S.ev.lvG=0}if(side!=1||!S||S.phase=='over')return r;if(st.skirm)await skirmBack();const u=lvU();if(u&&!st.lvc&&u.hp>0&&!u.conf&&lvPh(u)>1&&!(lvPh(u)==3&&san(u)))await lvPlan(u);if(st.rock)rockPlan();if(speed<50)drawHL();return r}}
