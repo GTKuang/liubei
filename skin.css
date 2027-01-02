@@ -122,3 +122,6 @@ body.tu:not(.tuf) #act>p,body.tu:not(.tuf) #act .tcards:has([data-a=tg]),body.tu
 body.tu:not(.tuf) [data-a=back],body.tu #auto,body.tu #brbt,body.tu #zrow,body.tu #quit,body.tu #saveb,body.tu:not(.tuf) #end,body.tu:not(.tuf) [data-a=undo],body.tu:not(.tuf) [data-next],body.tu #wind{display:none!important}
 @media(prefers-reduced-motion:reduce){.tur,.tua,#act button.tuhot,#tut.no{animation:none}}
 #board .pop.cr.chp{font-size:27px;stroke-width:6px}
+.stars{display:inline-block;white-space:nowrap;color:#ffcf4a;font:400 16px/1 system-ui,sans-serif;letter-spacing:1px}.stars i{font-style:normal;color:#ffe2a0;opacity:.2}
+.task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}.task .tkn{flex:1 1 auto}.task .stars{margin-left:auto;padding:0 10px}h2 .stars,h3 .stars{margin-left:10px;vertical-align:middle;font-size:18px}
+@media(max-width:600px){.task .stars{font-size:14px;letter-spacing:0;padding:0 7px}.task{flex-wrap:nowrap}.task .tkn{min-width:0}}
